@@ -1,2 +1,31 @@
-# ecg_arrhythmia_ssm
-ECG arrhythmia classification involves automated systems that categorize heartbeats into distinct types to detect cardiac abnormalities, primarily using deep learning and machine learning algorithms.
+# State Space Model and ECG Based Arrhythmia Classification
+
+Can a compact CNN–Mamba classify annotated beats from unseen patients at a worthwhile cost in accuracy, noise robustness and latency? We will compare it with CNN, Mamba and Transformer baselines under one patient-grouped protocol. This branch contains the November 2026 restart.
+
+## Run the Day 1 example
+
+Use Python 3.12 in the repository root. The commands below are for Windows PowerShell.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python demo.py
+.\.venv\Scripts\python -m unittest discover -s tests -v
+```
+
+On macOS or Linux, create the environment with `python3.12 -m venv .venv` and substitute `.venv/bin/python` for the Windows interpreter. The first run downloads 65 KB from the version-pinned WFDB source distribution. Each subsequent run checks the cached data against SHA-256. For offline use, copy the same three 100s files into `data/demo/` first.
+
+## What you can reproduce
+
+The [published demonstration trace](evidence/beat.png) and its [machine-readable crop](evidence/beat.json) come from record 100. The WFDB sample named 100s is its first minute. At sample 2044 the reference annotator marked an atrial premature beat. Its group is S. Use `--sample 370` to compare a normal beat. Output defaults to `outputs/demo/`.
+
+- `demo.py` reads the pinned two-channel WFDB 212 example, checks both signal checksums, decodes the annotations present in this fixture and slices a half-open window. This narrow reader is for this example. The full database audit will use WFDB and the full symbol table.
+- `plot_beat.py` plots calibrated raw values from both channels on a common scale. The training filter and z-score stage are scheduled separately.
+- `tests/` exercises the annotation offset, endpoints, incomplete windows, annotation parsing and a known real sample. After the demo all five tests should run.
+- `evidence/` holds the small reference output. Raw datasets and run directories are excluded from Git.
+
+## Evidence and decisions
+
+This milestone demonstrates reference-beat classification inputs. It contains no trained model, cohort split or performance result. The demo uses MLII and V5. The primary cohort proposed in the synopsis prefers MLII and V1. Eligibility, class support, patient identities and the handling of paced beats must be decided before training. In particular, PhysioNet identifies records 201 and 202 as one person.
+
+Sources: [MIT-BIH v1.0.0](https://physionet.org/content/mitdb/1.0.0/), [recording and patient notes](https://physionet.org/physiobank/database/html/mitdbdir/intro.htm), [WFDB 100s provenance](https://physionet.org/physiotools/wpg/wpg_8.htm), [version-pinned sample files](https://github.com/bemoody/wfdb/tree/de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1/data).

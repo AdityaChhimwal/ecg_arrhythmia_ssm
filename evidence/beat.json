@@ -1,0 +1,25 @@
+{
+  "record": "100",
+  "excerpt": "100s",
+  "sampling_hz": 360,
+  "leads": [
+    "MLII",
+    "V5"
+  ],
+  "sample": 2044,
+  "seconds": 5.677777777777778,
+  "start": 1972,
+  "stop_exclusive": 2188,
+  "reference_symbol": "A",
+  "aami": "S",
+  "label_index": 1,
+  "shape": [
+    2,
+    216
+  ],
+  "values_mV_at_annotation": [
+    0.845,
+    0.5
+  ],
+  "stage": "raw calibrated crop, before filtering or normalization"
+}
