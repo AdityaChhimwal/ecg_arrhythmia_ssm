@@ -26,6 +26,10 @@ The [published demonstration trace](evidence/beat.png) and its [machine-readable
 
 ## Evidence and decisions
 
+Start with [PROGRESS.md](PROGRESS.md) when resuming. It records checked outputs, source references, unresolved decisions and the next action.
+
+The [ten-day roadmap](docs/phase1-plan.md) lists the proposed Phase 1 boundary, review dates, experimental decisions and Phase 2 work. The [Excel literature workbook](docs/ECG_Literature_Inventory_Day1.xlsx) contains both the [paper inventory](docs/literature.csv) and the [synopsis citation audit](docs/synopsis-citations.csv). Its paper IDs remain stable as the review deepens.
+
 This milestone demonstrates reference-beat classification inputs. It contains no trained model, cohort split or performance result. The demo uses MLII and V5. The primary cohort proposed in the synopsis prefers MLII and V1. Eligibility, class support, patient identities and the handling of paced beats must be decided before training. In particular, PhysioNet identifies records 201 and 202 as one person.
 
 Sources: [MIT-BIH v1.0.0](https://physionet.org/content/mitdb/1.0.0/), [recording and patient notes](https://physionet.org/physiobank/database/html/mitdbdir/intro.htm), [WFDB 100s provenance](https://physionet.org/physiotools/wpg/wpg_8.htm), [version-pinned sample files](https://github.com/bemoody/wfdb/tree/de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1/data).
