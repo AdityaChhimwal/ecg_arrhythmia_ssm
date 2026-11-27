@@ -52,6 +52,16 @@ Start with [PROGRESS.md](PROGRESS.md) when resuming. It records checked outputs,
 
 The [ten-day roadmap](docs/phase1-plan.md) lists the proposed Phase 1 boundary, review dates, experimental decisions and Phase 2 work. The [Excel literature workbook](docs/ECG_Literature_Inventory_Day1.xlsx) contains both the [paper inventory](docs/literature.csv) and the [synopsis citation audit](docs/synopsis-citations.csv). Its paper IDs remain stable as the review deepens.
 
-The Day 1 demonstration uses MLII and V5. The development cohort uses the named MLII and V1 pair with patient-level groups. The CNN training run is the next milestone.
+The Day 1 demonstration uses MLII and V5. The development cohort uses the named MLII and V1 pair with patient-level groups.
+
+### Train the compact CNN and reproduce the validation run
+
+```powershell
+.\.venv\Scripts\python -m pip install -r requirements-cnn.txt
+.\.venv\Scripts\python -m unittest discover -s tests -v
+.\.venv\Scripts\python train_cnn.py --epochs 5
+```
+
+The training command reads the preprocessed development cache. It saves a checkpoint, class scores and confusion matrix under `outputs/cnn/`. The [CNN walkthrough](docs/day4-cnn-walkthrough.md) works through a real beat, every tensor shape and the measured errors from the versioned pilot in `evidence/cnn/`. [Paper Part 1](docs/paper-part-1.md) contains the introduction and literature survey.
 
 Sources: [MIT-BIH v1.0.0](https://physionet.org/content/mitdb/1.0.0/), [recording and patient notes](https://physionet.org/physiobank/database/html/mitdbdir/intro.htm), [WFDB 100s provenance](https://physionet.org/physiotools/wpg/wpg_8.htm), [version-pinned sample files](https://github.com/bemoody/wfdb/tree/de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1/data).

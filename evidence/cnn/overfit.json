@@ -1,0 +1,7 @@
+{
+  "beats": 20,
+  "steps": 20,
+  "initial_loss": 1.600561499595642,
+  "final_loss": 0.002799645299091935,
+  "accuracy": 1.0
+}

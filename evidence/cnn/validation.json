@@ -1,0 +1,55 @@
+{
+  "epoch": 1,
+  "accuracy": 0.9071908090525296,
+  "macro_f1": 0.3321562863013624,
+  "balanced_accuracy": 0.3460499685329392,
+  "averaged_classes": [
+    "N",
+    "S",
+    "V",
+    "F",
+    "Q"
+  ],
+  "per_class": [
+    {
+      "label": "N",
+      "support": 13137,
+      "predicted": 12813,
+      "precision": 0.9626941387653165,
+      "recall": 0.9389510542741875,
+      "f1": 0.950674373795761
+    },
+    {
+      "label": "S",
+      "support": 291,
+      "predicted": 238,
+      "precision": 0.01680672268907563,
+      "recall": 0.013745704467353952,
+      "f1": 0.015122873345935728
+    },
+    {
+      "label": "V",
+      "support": 989,
+      "predicted": 1224,
+      "precision": 0.6282679738562091,
+      "recall": 0.7775530839231547,
+      "f1": 0.6949841843651152
+    },
+    {
+      "label": "F",
+      "support": 26,
+      "predicted": 135,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "Q",
+      "support": 6,
+      "predicted": 39,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  ]
+}

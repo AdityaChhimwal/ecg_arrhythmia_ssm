@@ -1,0 +1,35 @@
+{
+  "seed": 20261127,
+  "manifest_sha256": "9f987242c0ba1aa8e91692467d54b2be076e24ba39e006adcefb01285d1adcca",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "torch": "2.9.1+cpu",
+  "device": "cpu",
+  "threads": 4,
+  "batch_size": 256,
+  "epochs": 5,
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 0.001,
+  "weights": {
+    "N": 0.187186136841774,
+    "S": 0.9461656212806702,
+    "V": 0.628779411315918,
+    "F": 2.2111828327178955,
+    "Q": 1.0266860723495483
+  },
+  "training_class_counts": {
+    "N": 54421,
+    "S": 2130,
+    "V": 4823,
+    "F": 390,
+    "Q": 1809
+  },
+  "parameters": 8933,
+  "checkpoint_bytes": 39195,
+  "latency_batch_1_ms": {
+    "median": 0.5489000177476555,
+    "p95": 0.906665006186813,
+    "warmup_calls": 50,
+    "measured_calls": 500
+  }
+}
