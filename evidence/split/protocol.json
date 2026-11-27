@@ -1,0 +1,32 @@
+{
+  "cohort": "MIT-BIH v1.0.0, named MLII/V1, paced records retained",
+  "seed": 20261127,
+  "trials": 60000,
+  "patient_counts": {
+    "train": 27,
+    "validation": 6,
+    "test": 6
+  },
+  "fixed": {
+    "217": "train",
+    "107": "test"
+  },
+  "fusion_heavy_patients": [
+    "208",
+    "213"
+  ],
+  "fusion_heavy_placement": "one in train and one in test",
+  "minimum_fusion_patients_per_split": 3,
+  "minimum_validation_fusion_beats": 20,
+  "minimum_s_beats_per_evaluation_split": 100,
+  "minimum_raw_q_patients": {
+    "train": 2,
+    "validation": 2,
+    "test": 1
+  },
+  "manifest_sha256": "9f987242c0ba1aa8e91692467d54b2be076e24ba39e006adcefb01285d1adcca",
+  "audit_sha256": {
+    "records.csv": "a3650e799b0b0b02b201c6fcb96eb7ba4a2b06db17a682f5a6bd715233c7d6d6",
+    "symbols.csv": "b4ced4e8c491b3f19ebb44963c5ee36d0e3c72681b939ce7127f5f86422e58e6"
+  }
+}

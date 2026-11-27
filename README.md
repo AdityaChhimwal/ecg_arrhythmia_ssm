@@ -21,7 +21,7 @@ The [published demonstration trace](evidence/beat.png) and its [machine-readable
 
 - `demo.py` reads the pinned two-channel WFDB 212 example, checks both signal checksums, decodes the annotations present in this fixture and slices a half-open window.
 - `plot_beat.py` plots calibrated raw values from both channels on a common scale. The training filter and z-score stage are scheduled separately.
-- `tests/` exercises the annotation offset, endpoints, incomplete windows, annotation parsing, channel order, patient grouping and a known real sample. After the demo all nine tests should run.
+- `tests/` covers annotation parsing, crops, channel order, patient grouping, filtering and scoring. Install `requirements-preprocess.txt` for the complete suite.
 - `evidence/` holds the small reference output. Raw datasets and run directories are excluded from Git.
 
 ## Evidence and decisions
@@ -36,10 +36,22 @@ The [published demonstration trace](evidence/beat.png) and its [machine-readable
 
 The download is about 94 MB. The audit decodes the waveforms and reads all reference annotations using WFDB. It writes three CSVs under `outputs/audit/`. See the [audit findings and CSV descriptions](docs/day2-audit.md).
 
+### Prepare the fixed development split and score its majority baseline
+
+```powershell
+.\.venv\Scripts\python -m pip install -r requirements-preprocess.txt
+.\.venv\Scripts\python split_mitbih.py
+.\.venv\Scripts\python preprocess_mitbih.py
+.\.venv\Scripts\python majority_baseline.py
+.\.venv\Scripts\python -m unittest discover -s tests -v
+```
+
+The split script reads the versioned Day 2 audit CSVs. The preprocessing command reads the downloaded corpus. The [Day 3 evidence](docs/day3-pipeline.md) links the frozen record assignment, support by annotation symbol, and the validation confusion matrix.
+
 Start with [PROGRESS.md](PROGRESS.md) when resuming. It records checked outputs, source references, unresolved decisions and the next action.
 
 The [ten-day roadmap](docs/phase1-plan.md) lists the proposed Phase 1 boundary, review dates, experimental decisions and Phase 2 work. The [Excel literature workbook](docs/ECG_Literature_Inventory_Day1.xlsx) contains both the [paper inventory](docs/literature.csv) and the [synopsis citation audit](docs/synopsis-citations.csv). Its paper IDs remain stable as the review deepens.
 
-The demo uses MLII and V5. The proposed cohort uses MLII and V1 with patient-level groups. Training and split selection follow the audit.
+The Day 1 demonstration uses MLII and V5. The development cohort uses the named MLII and V1 pair with patient-level groups. The CNN training run is the next milestone.
 
 Sources: [MIT-BIH v1.0.0](https://physionet.org/content/mitdb/1.0.0/), [recording and patient notes](https://physionet.org/physiobank/database/html/mitdbdir/intro.htm), [WFDB 100s provenance](https://physionet.org/physiotools/wpg/wpg_8.htm), [version-pinned sample files](https://github.com/bemoody/wfdb/tree/de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1/data).

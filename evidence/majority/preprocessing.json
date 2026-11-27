@@ -1,0 +1,33 @@
+{
+  "source": "MIT-BIH v1.0.0",
+  "sample_rate_hz": 360,
+  "filter_order_argument": 4,
+  "critical_frequencies_hz": [
+    0.5,
+    40
+  ],
+  "filtering": "whole-record forward/backward SOS",
+  "window": [
+    -72,
+    144
+  ],
+  "standardization": "per-beat and per-lead z-score",
+  "std_floor": 1e-08,
+  "axes": [
+    "beat",
+    "lead",
+    "time"
+  ],
+  "manifest_sha256": "9f987242c0ba1aa8e91692467d54b2be076e24ba39e006adcefb01285d1adcca",
+  "classes": [
+    "N",
+    "S",
+    "V",
+    "F",
+    "Q"
+  ],
+  "cached_splits": [
+    "train",
+    "validation"
+  ]
+}

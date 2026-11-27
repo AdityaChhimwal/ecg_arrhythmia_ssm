@@ -1,0 +1,60 @@
+{
+  "model": "training-majority",
+  "split": "validation",
+  "manifest_sha256": "9f987242c0ba1aa8e91692467d54b2be076e24ba39e006adcefb01285d1adcca",
+  "always_predicts": "N",
+  "train_beats": 63573,
+  "validation_beats": 14449,
+  "accuracy": 0.9091978683645927,
+  "macro_f1": 0.19048792865946496,
+  "balanced_accuracy": 0.2,
+  "averaged_classes": [
+    "N",
+    "S",
+    "V",
+    "F",
+    "Q"
+  ],
+  "per_class": [
+    {
+      "label": "N",
+      "support": 13137,
+      "predicted": 14449,
+      "precision": 0.9091978683645927,
+      "recall": 1.0,
+      "f1": 0.9524396432973248
+    },
+    {
+      "label": "S",
+      "support": 291,
+      "predicted": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "V",
+      "support": 989,
+      "predicted": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "F",
+      "support": 26,
+      "predicted": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "Q",
+      "support": 6,
+      "predicted": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  ]
+}

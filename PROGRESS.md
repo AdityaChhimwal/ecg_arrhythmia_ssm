@@ -1,6 +1,6 @@
 # Project checkpoint
 
-**Updated 27 November 2026 · Phase 1, Day 2 milestone**
+**Updated 27 November 2026 · Phase 1, Day 3 milestone**
 
 **Panel:** 11 December 2026, 09:00 IST onwards. **Build freeze:** 6 December. **Working branch:** `phase1-nov-2026`.
 
@@ -15,6 +15,7 @@
 | Plan the panel checkpoint | `docs/phase1-plan.md`. | Ten build days are budgeted for the lead student's 4–5 hours per day. Four calendar days remain before the confirmed panel for feedback, signatures and rehearsal. |
 | Export the Day 1 workbook and prepare the restart checkpoint | `docs/ECG_Literature_Inventory_Day1.xlsx`; this file. | Reopened the exported XLSX and matched every cell in both data tables to its source CSV. Verified table filters and frozen heading rows. Reviewed sample layout from both sheets. |
 | Complete the full MIT-BIH data audit | `download_mitbih.py`, `audit_mitbih.py`, `evidence/audit/` and `docs/day2-audit.md`. | All 144 source files matched PhysioNet checksums. WFDB decoded 48 records, and dispositions account for all 112,647 annotations. Nine tests passed. |
+| Freeze patient groups and prepare the development baseline | `split_mitbih.py`, `preprocess_mitbih.py`, `majority_baseline.py`, `evidence/split/` and `evidence/majority/`. | Thirteen tests passed. Regenerated the manifest byte for byte. The 78,022 train and validation crops match the audit. Validation majority baseline reached 90.92% accuracy and 0.1905 macro-F1. |
 
 ## Current stage and decisions
 
@@ -22,18 +23,20 @@
 - The recommended Phase 1 threshold is a reproducible data pipeline, one development baseline, literature and methodology drafts, report, slides and rehearsal. Supervisor confirmation is pending.
 - The abstract of the IEEE IDAP 2026 paper, [C01](https://doi.org/10.1109/IDAP71869.2026.11727958), already reports a patient-wise MIT-BIH CNN–Mamba comparison. Scope the contribution to the matched five-class protocol if estimable. Avoid novelty or absence claims. The full paper, byline, exact leads, split membership, timing protocol and class support remain to verify. Use S03 for the two-lead comparator and S13 for the adjacent lightweight baseline.
 - The strict MLII/V1 candidate has 40 records from 39 patients. Group records 201 and 202 together. The strict cohort has 3,895 Q beats from seven patients, with 3,880 from records 107 and 217. With classic pacemaker records excluded, it has 15 Q beats from five. Proposed primary cohort retains pacing, subject to review. Report Q by symbol and supporting patient. See the [audit findings](docs/day2-audit.md).
+- The [development protocol](docs/day3-pipeline.md) freezes 27 training, 6 validation and 6 test patients. Only training and validation beats were materialized. Validation Q contains six unclassifiable beats, while test Q is dominated by one paced patient. Record 217 is in training to retain the sole paced-fusion examples.
 - The GTX 1650 is optional for the first CNN. A genuine Mamba forward/backward test is a later feasibility check. No trained-model metrics have been produced.
 
 ## Errors and external dependencies
 
-- The integration returned HTTP 403 when creating the new branch. Direct Git now reaches GitHub. The Windows credentials store was unavailable to the process, so the pending push uses GitHub device authorization. Verify the remote branch tip after authorization.
+- GitHub write integration still returns HTTP 403. Direct Git reaches GitHub and a fresh device authorization was started. Verify the remote branch tip after device approval.
+- The requested D:\good_projects folder exists but is outside this session's writable roots. The working checkout remains in the original workspace.
 - The original workbook export was interrupted. The verified workbook listed above completes that work. Excel desktop automation was unavailable in the execution environment; file verification used an independent XLSX reader.
 - Await department paper deadlines, panel duration, supervisor review and signature slots, binding cutoff and actual machine memory. Printed month and official title/spelling should be confirmed at proof stage.
 
 ## Pending work and exact next steps
 
 1. Verify the project branch on GitHub after device authorization and record the published tip.
-2. Day 3: decide the lead and pacing scope based on the audit. Generate candidate patient-grouped partitions with per-class and per-symbol support. Verify that all patient intersections are empty, and freeze a reproducible split. Implement the continuous-record filter and normalized crop. Run the first development-only majority baseline.
+2. Day 4: implement the compact CNN, use the frozen training and validation cache, verify one-batch overfitting, report per-class validation outcomes and complete the Paper Part 1 draft. Keep held-out test predictions for the frozen model comparison.
 3. Complete the CNN, paper snapshots, progress report, slide deck and viva walkthroughs on the dates in the roadmap. Reserve the common four-model test, controlled ablations, noise curves, efficiency comparison and conditional INCART transfer for Phase 2.
 
 ## Resuming after an interruption
