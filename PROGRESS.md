@@ -1,6 +1,6 @@
 # Project checkpoint
 
-**Updated 27 November 2026 · Phase 1, Day 3 milestone**
+**Updated 27 November 2026 · Phase 1, Day 4 milestone**
 
 **Panel:** 11 December 2026, 09:00 IST onwards. **Build freeze:** 6 December. **Working branch:** `phase1-nov-2026`.
 
@@ -16,6 +16,8 @@
 | Export the Day 1 workbook and prepare the restart checkpoint | `docs/ECG_Literature_Inventory_Day1.xlsx`; this file. | Reopened the exported XLSX and matched every cell in both data tables to its source CSV. Verified table filters and frozen heading rows. Reviewed sample layout from both sheets. |
 | Complete the full MIT-BIH data audit | `download_mitbih.py`, `audit_mitbih.py`, `evidence/audit/` and `docs/day2-audit.md`. | All 144 source files matched PhysioNet checksums. WFDB decoded 48 records, and dispositions account for all 112,647 annotations. Nine tests passed. |
 | Freeze patient groups and prepare the development baseline | `split_mitbih.py`, `preprocess_mitbih.py`, `majority_baseline.py`, `evidence/split/` and `evidence/majority/`. | Thirteen tests passed. Regenerated the manifest byte for byte. The 78,022 train and validation crops match the audit. Validation majority baseline reached 90.92% accuracy and 0.1905 macro-F1. |
+| Train the compact CNN and verify the wiring | `train_cnn.py` and `evidence/cnn/`. | Fifteen tests passed. The 20-beat batch reached 100% training accuracy after 20 updates. A fresh CNN reached 0.3322 validation macro-F1 at epoch 1. Its loaded checkpoint reproduced the confusion matrix. |
+| Draft Paper Part 1 and write the worked CNN lesson | `docs/paper-part-1.md` and `docs/day4-cnn-walkthrough.md`. | The manuscript contains the Introduction, Literature Survey and ten numbered sources. The walkthrough covers an actual misclassified S beat, tensor shapes, training weights and validation failure modes. |
 
 ## Current stage and decisions
 
@@ -24,21 +26,21 @@
 - The abstract of the IEEE IDAP 2026 paper, [C01](https://doi.org/10.1109/IDAP71869.2026.11727958), already reports a patient-wise MIT-BIH CNN–Mamba comparison. Scope the contribution to the matched five-class protocol if estimable. Avoid novelty or absence claims. The full paper, byline, exact leads, split membership, timing protocol and class support remain to verify. Use S03 for the two-lead comparator and S13 for the adjacent lightweight baseline.
 - The strict MLII/V1 candidate has 40 records from 39 patients. Group records 201 and 202 together. The strict cohort has 3,895 Q beats from seven patients, with 3,880 from records 107 and 217. With classic pacemaker records excluded, it has 15 Q beats from five. Proposed primary cohort retains pacing, subject to review. Report Q by symbol and supporting patient. See the [audit findings](docs/day2-audit.md).
 - The [development protocol](docs/day3-pipeline.md) freezes 27 training, 6 validation and 6 test patients. Only training and validation beats were materialized. Validation Q contains six unclassifiable beats, while test Q is dominated by one paced patient. Record 217 is in training to retain the sole paced-fusion examples.
-- The GTX 1650 is optional for the first CNN. A genuine Mamba forward/backward test is a later feasibility check. No trained-model metrics have been produced.
+- The first CNN pilot used the Ryzen 5 3550H CPU. Its 8,933-parameter checkpoint recovered 769 of 989 validation V beats. S recall was 1.37%. F and Q recall were both 0.00%. The GTX 1650 and a genuine Mamba forward/backward test remain relevant to the later architecture comparison.
 
 ## Errors and external dependencies
 
-- GitHub write integration still returns HTTP 403. Direct Git reaches GitHub and a fresh device authorization was started. Verify the remote branch tip after device approval.
+- Day 3 was published at `91107c2` on `phase1-nov-2026`. GitHub displays `main` by default. Day 4 publication uses an authenticated, non-force Git push to fast-forward `main` and the project branch. Confirm their tips after the push.
 - The requested D:\good_projects folder exists but is outside this session's writable roots. The working checkout remains in the original workspace.
 - The original workbook export was interrupted. The verified workbook listed above completes that work. Excel desktop automation was unavailable in the execution environment; file verification used an independent XLSX reader.
 - Await department paper deadlines, panel duration, supervisor review and signature slots, binding cutoff and actual machine memory. Printed month and official title/spelling should be confirmed at proof stage.
 
 ## Pending work and exact next steps
 
-1. Verify the project branch on GitHub after device authorization and record the published tip.
-2. Day 4: implement the compact CNN, use the frozen training and validation cache, verify one-batch overfitting, report per-class validation outcomes and complete the Paper Part 1 draft. Keep held-out test predictions for the frozen model comparison.
-3. Complete the CNN, paper snapshots, progress report, slide deck and viva walkthroughs on the dates in the roadmap. Reserve the common four-model test, controlled ablations, noise curves, efficiency comparison and conditional INCART transfer for Phase 2.
+1. Verify that the GitHub `main` branch displays the published project after device authorization.
+2. Day 5: inspect the S-to-N errors and check minority-class support before changing the CNN. Use development validation for checkpoint selection and reserve held-out test predictions for the frozen comparison.
+3. Prepare Paper Part 2 by adding Methodology, develop the progress report and slides, and continue viva preparation on the roadmap dates. Reserve the common four-model test, controlled ablations, noise curves, efficiency comparison and conditional INCART transfer for Phase 2.
 
 ## Resuming after an interruption
 
-Start with this file, `git status --short --branch` and `git log --oneline -4`. Confirm that listed outputs exist. If a milestone is already verified, continue with the first incomplete step. After each meaningful milestone, update this file in the same commit with outputs, checks, decisions, sources, blockers and the next action. Push only the working branch when access permits. Record newly confirmed remote status. Keep raw data and credentials outside Git.
+Start with this file, `git status --short --branch` and `git log --oneline -4`. Confirm that listed outputs exist. If a milestone is already verified, continue with the first incomplete step. After each meaningful milestone, update this file with outputs, checks, decisions, sources, blockers and the next action. Publish the verified history to `main` when access permits. Keep raw data and credentials outside Git.
