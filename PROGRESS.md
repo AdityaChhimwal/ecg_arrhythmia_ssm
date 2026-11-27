@@ -1,6 +1,6 @@
 # Project checkpoint
 
-**Updated 27 November 2026 · Phase 1, Day 1**
+**Updated 27 November 2026 · Phase 1, Day 2 milestone**
 
 **Panel:** 11 December 2026, 09:00 IST onwards. **Build freeze:** 6 December. **Working branch:** `phase1-nov-2026`.
 
@@ -14,27 +14,27 @@
 | Start the literature inventory and correct citation links | `docs/literature.csv` and `docs/synopsis-citations.csv`. | 22 unique paper IDs, chronological order, 22 columns per paper, 22 claim/document checks. Review depth is stated in every row. Includes all 15 references and the named but unlisted Tian article. |
 | Plan the panel checkpoint | `docs/phase1-plan.md`. | Ten build days are budgeted for the lead student's 4–5 hours per day. Four calendar days remain before the confirmed panel for feedback, signatures and rehearsal. |
 | Export the Day 1 workbook and prepare the restart checkpoint | `docs/ECG_Literature_Inventory_Day1.xlsx`; this file. | Reopened the exported XLSX and matched every cell in both data tables to its source CSV. Verified table filters and frozen heading rows. Reviewed sample layout from both sheets. |
+| Complete the full MIT-BIH data audit | `download_mitbih.py`, `audit_mitbih.py`, `evidence/audit/` and `docs/day2-audit.md`. | All 144 source files matched PhysioNet checksums. WFDB decoded 48 records, and dispositions account for all 112,647 annotations. Nine tests passed. |
 
 ## Current stage and decisions
 
 - The first demonstrated output is an annotated raw beat. Record 100 has MLII and V5. Sample 2044 is a reference A, grouped into S. The crop is [1972, 2188), with shape (2, 216). Filtering, cohort selection and model training are subsequent stages.
 - The recommended Phase 1 threshold is a reproducible data pipeline, one development baseline, literature and methodology drafts, report, slides and rehearsal. Supervisor confirmation is pending.
 - The abstract of the IEEE IDAP 2026 paper, [C01](https://doi.org/10.1109/IDAP71869.2026.11727958), already reports a patient-wise MIT-BIH CNN–Mamba comparison. Scope the contribution to the matched five-class protocol if estimable. Avoid novelty or absence claims. The full paper, byline, exact leads, split membership, timing protocol and class support remain to verify. Use S03 for the two-lead comparator and S13 for the adjacent lightweight baseline.
-- Group records 201 and 202. Count class-supporting people before freezing a split. Resolve how pacing affects Q and whether the preferred MLII/V1 cohort can support all five groups. See F03 and the [PhysioNet recording notes](https://physionet.org/physiobank/database/html/mitdbdir/intro.htm).
+- The strict MLII/V1 candidate has 40 records from 39 patients. Group records 201 and 202 together. The strict cohort has 3,895 Q beats from seven patients, with 3,880 from records 107 and 217. With classic pacemaker records excluded, it has 15 Q beats from five. Proposed primary cohort retains pacing, subject to review. Report Q by symbol and supporting patient. See the [audit findings](docs/day2-audit.md).
 - The GTX 1650 is optional for the first CNN. A genuine Mamba forward/backward test is a later feasibility check. No trained-model metrics have been produced.
 
 ## Errors and external dependencies
 
-- The authenticated GitHub account reported push rights, but the integration returned HTTP 403 when creating the new branch. The local Git HTTPS transport could not resolve github.com. Local history remains based on the original GitHub commit. No remote branch or push has been verified.
+- The integration returned HTTP 403 when creating the new branch. Direct Git now reaches GitHub. The Windows credentials store was unavailable to the process, so the pending push uses GitHub device authorization. Verify the remote branch tip after authorization.
 - The original workbook export was interrupted. The verified workbook listed above completes that work. Excel desktop automation was unavailable in the execution environment; file verification used an independent XLSX reader.
 - Await department paper deadlines, panel duration, supervisor review and signature slots, binding cutoff and actual machine memory. Printed month and official title/spelling should be confirmed at proof stage.
 
 ## Pending work and exact next steps
 
-1. The first teaching milestone is complete. Begin the next session by checking the student's answer to the beat-detection question, then proceed to the Day 2 data audit. A portable archive of this branch can be produced with `git bundle create ECG_history.bundle phase1-nov-2026` and checked with `git bundle verify ECG_history.bundle`.
-2. Day 2: obtain MIT-BIH v1.0.0 and checksums, load all 48 records using WFDB, record lead names/order, sampling metadata, symbol frequencies and a complete annotation disposition. Reconcile totals before and after lead/edge exclusions. Produce a per-class distinct-patient table under candidate inclusion rules, including the effect of paced records.
-3. Bring the lead-pair, Q and phase-boundary choices to the supervisor. Freeze eligible groups and split rules only after support is known. Day 3 is the first development-only majority baseline. A clinical or final-test performance claim at this checkpoint would be premature.
-4. Complete the CNN, paper snapshots, progress report, slide deck and viva walkthroughs on the dates in the roadmap. Reserve the common four-model test, controlled ablations, noise curves, efficiency comparison and conditional INCART transfer for Phase 2.
+1. Verify the project branch on GitHub after device authorization and record the published tip.
+2. Day 3: decide the lead and pacing scope based on the audit. Generate candidate patient-grouped partitions with per-class and per-symbol support. Verify that all patient intersections are empty, and freeze a reproducible split. Implement the continuous-record filter and normalized crop. Run the first development-only majority baseline.
+3. Complete the CNN, paper snapshots, progress report, slide deck and viva walkthroughs on the dates in the roadmap. Reserve the common four-model test, controlled ablations, noise curves, efficiency comparison and conditional INCART transfer for Phase 2.
 
 ## Resuming after an interruption
 
