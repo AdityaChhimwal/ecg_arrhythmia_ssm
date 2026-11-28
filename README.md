@@ -65,3 +65,5 @@ The Day 1 demonstration uses MLII and V5. The development cohort uses the named 
 The training command reads the preprocessed development cache. It saves a checkpoint, class scores and confusion matrix under `outputs/cnn/`. The [CNN walkthrough](docs/day4-cnn-walkthrough.md) works through a real beat, every tensor shape and the measured errors from the versioned pilot in `evidence/cnn/`. [Paper Part 1](docs/paper-part-1.md) contains the introduction and literature survey.
 
 Sources: [MIT-BIH v1.0.0](https://physionet.org/content/mitdb/1.0.0/), [recording and patient notes](https://physionet.org/physiobank/database/html/mitdbdir/intro.htm), [WFDB 100s provenance](https://physionet.org/physiotools/wpg/wpg_8.htm), [version-pinned sample files](https://github.com/bemoody/wfdb/tree/de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1/data).
+
+Replay the saved CNN with `python audit_validation_errors.py` and regenerate the worked trace with `python plot_error_context.py`. [Day 5 teaching notes and evidence](docs/day5-validation-errors.md).

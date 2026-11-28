@@ -1,8 +1,8 @@
 # Project checkpoint
 
-**Updated 27 November 2026 · Phase 1, Day 4 milestone**
+**Updated 27 November 2026 · Phase 1, Day 5 recovered milestone**
 
-**Panel:** 11 December 2026, 09:00 IST onwards. **Build freeze:** 6 December. **Working branch:** `phase1-nov-2026`.
+**Panel:** 11 December 2026, 09:00 IST onwards. **Build freeze:** 6 December. **Working branch:** `main`.
 
 ## Completed and verified
 
@@ -19,6 +19,10 @@
 | Train the compact CNN and verify the wiring | `train_cnn.py` and `evidence/cnn/`. | Fifteen tests passed. The 20-beat batch reached 100% training accuracy after 20 updates. A fresh CNN reached 0.3322 validation macro-F1 at epoch 1. Its loaded checkpoint reproduced the confusion matrix. |
 | Draft Paper Part 1 and write the worked CNN lesson | `docs/paper-part-1.md` and `docs/day4-cnn-walkthrough.md`. | The manuscript contains the Introduction, Literature Survey and ten numbered sources. The walkthrough covers an actual misclassified S beat, tensor shapes, training weights and validation failure modes. |
 
+## Day 5 validation replay
+
+The [lesson](docs/day5-validation-errors.md), per-symbol CSV and waveform figure account for every cell of the original confusion matrix across 14,449 validation beats. Fifteen tests passed. Records 222 and 223 supplied 282 of 291 S beats. The held-out set was kept sealed.
+
 ## Current stage and decisions
 
 - The first demonstrated output is an annotated raw beat. Record 100 has MLII and V5. Sample 2044 is a reference A, grouped into S. The crop is [1972, 2188), with shape (2, 216). Filtering, cohort selection and model training are subsequent stages.
@@ -30,16 +34,14 @@
 
 ## Errors and external dependencies
 
-- Day 3 was published at `91107c2` on `phase1-nov-2026`. GitHub displays `main` by default. Day 4 publication uses an authenticated, non-force Git push to fast-forward `main` and the project branch. Confirm their tips after the push.
-- The requested D:\good_projects folder exists but is outside this session's writable roots. The working checkout remains in the original workspace.
+- Confirmed Day 4 at 2ed5c13 on both remote branches. The D: checkout contains the raw corpus, preprocessed crops and trained checkpoint. This session uses a download because the relocated project is outside its writable workspace. The earlier temporary Day 5 commit was unavailable. Its findings and checks were recovered by replaying the same model without retraining.
 - The original workbook export was interrupted. The verified workbook listed above completes that work. Excel desktop automation was unavailable in the execution environment; file verification used an independent XLSX reader.
 - Await department paper deadlines, panel duration, supervisor review and signature slots, binding cutoff and actual machine memory. Printed month and official title/spelling should be confirmed at proof stage.
 
 ## Pending work and exact next steps
 
-1. Verify that the GitHub `main` branch displays the published project after device authorization.
-2. Day 5: inspect the S-to-N errors and check minority-class support before changing the CNN. Use development validation for checkpoint selection and reserve held-out test predictions for the frozen comparison.
-3. Prepare Paper Part 2 by adding Methodology, develop the progress report and slides, and continue viva preparation on the roadmap dates. Reserve the common four-model test, controlled ablations, noise curves, efficiency comparison and conditional INCART transfer for Phase 2.
+1. Reconcile main after GitHub device authorization.
+2. Continue with Paper Part 2, then the college progress report and slides.
 
 ## Resuming after an interruption
 

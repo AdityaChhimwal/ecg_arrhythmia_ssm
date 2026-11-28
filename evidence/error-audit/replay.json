@@ -1,0 +1,15 @@
+{
+  "split": "validation",
+  "beats": 14449,
+  "manifest_sha256": "9f987242c0ba1aa8e91692467d54b2be076e24ba39e006adcefb01285d1adcca",
+  "patients": 6,
+  "class_order": [
+    "N",
+    "S",
+    "V",
+    "F",
+    "Q"
+  ],
+  "checkpoint_sha256": "015ef8bee89e9d8ade0aeb2397980d3504bf559e23e37ad2760f08ad6d2dcbed",
+  "torch": "2.9.1+cpu"
+}
