@@ -1,6 +1,6 @@
 # Project checkpoint
 
-**Updated 27 November 2026 · Phase 1, Day 5 recovered milestone**
+**Updated 28 November 2026 · Phase 1, methodology checkpoint**
 
 **Panel:** 11 December 2026, 09:00 IST onwards. **Build freeze:** 6 December. **Working branch:** `main`.
 
@@ -23,6 +23,10 @@
 
 The [lesson](docs/day5-validation-errors.md), per-symbol CSV and waveform figure account for every cell of the original confusion matrix across 14,449 validation beats. Fifteen tests passed. Records 222 and 223 supplied 282 of 291 S beats. The held-out set was kept sealed.
 
+## Paper Part 2
+
+Part 2 retains the Introduction, Literature Survey and ten references from Part 1 and adds Methodology in the supplied IEEE A4 conference template. Word XML checks preserved the original styles, columns, section settings and every previous paragraph. See [the editable manuscript](docs/ECG_Paper_Part_2.docx) and [its source](docs/paper-part-2.md). Methods separates demonstrated preprocessing and CNN selection from the proposed common training budget, controlled noise tests and external evaluation. Desktop pagination still requires a visual proof before printing.
+
 ## Current stage and decisions
 
 - The first demonstrated output is an annotated raw beat. Record 100 has MLII and V5. Sample 2044 is a reference A, grouped into S. The crop is [1972, 2188), with shape (2, 216). Filtering, cohort selection and model training are subsequent stages.
@@ -40,8 +44,9 @@ The [lesson](docs/day5-validation-errors.md), per-symbol CSV and waveform figure
 
 ## Pending work and exact next steps
 
-1. Reconcile main after GitHub device authorization.
-2. Continue with Paper Part 2, then the college progress report and slides.
+1. Day 5 was published on main at 4216bfe. Resume from this checkpoint using the download or current main. Verify the checkout with git status and git log before editing.
+2. Prepare the college progress report using its supplied template and actual Day 1-5 evidence, then prepare slides, speaker notes and a timed rehearsal. Include the Part 2 methodology and request supervisor feedback on pacing, the proposed noise levels, training budget and external evaluation.
+3. Print only after the supervisor reviews the documents and the formatted pages have been proofed. Phase 2 still requires real Mamba backend validation, matched four-model training, ablations, noise curves and final held-out scoring.
 
 ## Resuming after an interruption
 

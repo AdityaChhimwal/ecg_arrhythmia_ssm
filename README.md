@@ -67,3 +67,5 @@ The training command reads the preprocessed development cache. It saves a checkp
 Sources: [MIT-BIH v1.0.0](https://physionet.org/content/mitdb/1.0.0/), [recording and patient notes](https://physionet.org/physiobank/database/html/mitdbdir/intro.htm), [WFDB 100s provenance](https://physionet.org/physiotools/wpg/wpg_8.htm), [version-pinned sample files](https://github.com/bemoody/wfdb/tree/de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1/data).
 
 Replay the saved CNN with `python audit_validation_errors.py` and regenerate the worked trace with `python plot_error_context.py`. [Day 5 teaching notes and evidence](docs/day5-validation-errors.md).
+
+[Paper Part 2 in the supplied A4 template](docs/ECG_Paper_Part_2.docx) and its [source](docs/paper-part-2.md) include the full methodology draft for supervisor review.
