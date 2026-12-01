@@ -1,6 +1,6 @@
 # Phase 1 alignment review
 
-Reviewed 1 December 2026 against the supplied synopsis, the college report template and the written formatting guidelines. The panel starts on 11 December at 09:00 IST. The ten-day plan schedules the build freeze for 6 December and leaves 7–10 December for corrections, signatures, printing, binding and rehearsal.
+This review aligns the demonstrated work with the project's synopsis and academic deliverables.
 
 | Requirement | Status and evidence |
 |---|---|
@@ -8,11 +8,11 @@ Reviewed 1 December 2026 against the supplied synopsis, the college report templ
 | Synopsis pp. 11–12, §§4.1–4.3. Audit, named lead selection, beat windows and split | [Audit](day2-audit.md) and [pipeline](day3-pipeline.md) document 94,142 eligible strict-cohort beats, 27/6/6 patients, 360 Hz, offline filtering and the 216-sample crop. The Phase 1 teaching fixture uses record 100 and V5. The model uses MLII/V1. |
 | Synopsis p. 11, Table 4.1. Five-class mapping | The working table prints f and Q in the final row while naming paced beats. The [implementation](../audit_mitbih.py) includes the WFDB paced symbol /, documented in the symbol audit and Methods. The primary development cohort retains paced records. Confirm this scope with the supervisor before the final comparison. |
 | Synopsis p. 15, §§4.5–4.6. Four models and training protocol | One CNN and the always-N reference are measured. The [Part 2 methodology](paper-part-2.md) records the five-epoch pilot, training-count weights and best-epoch selection. It restores the synopsis's common patience-based early-stopping plan for Phase 2 and specifies the separate training-noise ablation. |
-| Synopsis pp. 15–16, §§4.6–4.7. Robustness, external transfer and cost | [Pilot config and timing](../evidence/cnn/run.json) cover model-only CPU measurements. Matched cost, controlled noise and conditional INCART work are pending. A GPU query confirmed a GTX 1650 with 4,096 MiB VRAM and driver 566.36. A genuine selective-scan forward/backward run still has to succeed on the intended backend. |
+| Synopsis pp. 15–16, §§4.6–4.7. Robustness, external transfer and cost | [Pilot config and timing](../evidence/cnn/run.json) cover model-only CPU measurements. Matched cost, controlled noise and conditional INCART work are pending. The intended optimized backend still requires verification. |
 | Literature and gap | The [inventory](literature.csv) records source versions. The [closest published abstract](https://ieeexplore.ieee.org/abstract/document/11727958/) already reports a four-class patient-wise MIT-BIH hybrid and competing models. The project tests the hybrid in a specified five-class MLII/V1 comparison. Full text, verified byline and exact comparison details are still open. |
 | College progress report, template pp. 1–4 and formatting guidelines items 1–7 | The distributed draft includes the original template emblem, verified team details, signature lines, table of contents, seven chapters, abstract and sequential references. A4 print proof reviewed across 15 pages. Independent Word rendering agrees on the chapter start pages. The draft preserves the template's November 2026 cover month pending the supervisor's proof review. |
-| Research paper Parts 1 and 2 | [Part 1](paper-part-1.md) Introduction and Literature Survey were retained. [Part 2](ECG_Paper_Part_2.docx) adds Methodology in the supplied A4 template. The latest Word render contains three pages. |
-| College presentation and viva | The slide deck, speaker notes and complete rehearsal remain the next panel deliverable. The current [worked lesson](day5-validation-errors.md) supports the reference-beat demonstration and the minority-class discussion. |
+| Research paper Parts 1 and 2 | [Part 1](paper-part-1.md) Introduction and Literature Survey were retained. [Part 2](paper-part-2.md) adds Methodology in the supplied A4 template. The latest Word render contains three pages. |
+| College presentation and viva | The review copies include a 12-slide deck, speaker notes and a PDF backup. The timed team run remains pending. The current [worked lesson](day5-validation-errors.md) supports the reference-beat demonstration and the minority-class discussion. |
 
 ## What the numbers support
 

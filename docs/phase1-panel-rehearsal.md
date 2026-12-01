@@ -4,13 +4,13 @@
 
 | Time | Slides | Lead | What the panel should hear |
 |---|---|---|---|
-| 0:00–1:10 | 1–2 | Aditya | State the exact project title and explain the input, target and patient split. |
-| 1:10–2:15 | 3 | Dipesh | Credit prior work and identify the dimensions needed for comparison. |
-| 2:15–3:40 | 4–5 | Harshit | State the research question and explain the frozen patient grouping. |
-| 3:40–5:45 | 6–7 | Aditya | Trace one beat from its annotation to the prediction and derive one score. |
-| 5:45–6:30 | 8 | Harshit | Explain the S-to-N errors and the thin Q evidence. |
-| 6:30–7:00 | 9 | Dipesh | State what each paper draft contains and what is still being checked. |
-| 7:00–7:40 | 10 | Harshit | Explain the planned controls, then close with the research question. |
+| 0:00–1:10 | 1–2 | Pipeline presenter | State the exact project title and explain the input, target and patient split. |
+| 1:10–2:15 | 3 | Literature presenter | Credit prior work and identify the dimensions needed for comparison. |
+| 2:15–3:40 | 4–5 | Evaluation presenter | State the research question and explain the frozen patient grouping. |
+| 3:40–5:45 | 6–7 | Pipeline presenter | Trace one beat from its annotation to the prediction and derive one score. |
+| 5:45–6:30 | 8 | Evaluation presenter | Explain the S-to-N errors and the thin Q evidence. |
+| 6:30–7:00 | 9 | Literature presenter | State what each paper draft contains and what is still being checked. |
+| 7:00–7:40 | 10 | Evaluation presenter | Explain the planned controls, then close with the research question. |
 
 Slides 11 and 12 support Q&A. Adjust the timing if the panel announces a shorter slot.
 
