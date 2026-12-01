@@ -20,7 +20,7 @@ This project asks how a convolutional neural network (CNN), a Mamba-based select
 
 ### A. Beat representation and patient-independent testing
 
-De Chazal et al. combined ECG morphology and heartbeat-interval features with supervised classification on 44 MIT-BIH records after excluding four paced records [2]. They compared beat- and record-based validation in Table VI and observed an optimistic bias under the beat-based division. Their work motivates controlling partition independence and reporting S and V performance separately. Its paced-record exclusion also illustrates why the meaning and support of group Q should be reported explicitly.
+De Chazal et al. combined ECG morphology and heartbeat-interval features with supervised classification on 44 MIT-BIH records after excluding four paced records [2]. Table VI compares beat-based and recording-based development folds. PhysioNet identifies records 201 and 202 as two recordings from one person [1]. Their work motivates controlling partition independence and reporting S and V performance separately. Its paced-record exclusion also illustrates why the meaning and support of group Q should be reported explicitly.
 
 Acharya et al. used a deep CNN and five heartbeat groups, with synthetic data examined as a response to imbalance [3]. Li et al. developed a residual CNN for heartbeat classification with two ECG channels [4]. These studies show how CNNs can learn local waveform features directly and motivate a two-lead CNN baseline. Channel availability and subject membership must be checked before comparing numerical scores across protocols.
 
