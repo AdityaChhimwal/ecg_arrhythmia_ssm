@@ -31,3 +31,7 @@ The [four-model comparison](docs/development-comparison.md) evaluated the CNN, s
 - Run `python -m unittest discover -s tests -q` with the pinned CPU environment and demo fixture. All 19 tests passed in the recovery checkout, including checks for SNR and identical perturbed inputs across architectures.
 - Prioritize a synchronized private review copy, supervisor confirmation, and rehearsal. Keep the held-out patients reserved. For Phase 2, freeze the recorded-noise protocol, capacity and context controls, backend measurements and the conditional INCART decision before final scoring.
 - Keep technical changes recoverable in the remote repository. Preserve approved academic copies and any checkpoints required for review separately. Verify the remote ref and artifact checksums before reporting publication.
+
+### Private package recovery
+
+The [verified build procedure](docs/phase1-document-verification.md#rebuild-the-private-supervisor-package) combines the published evidence with the approved private rehearsal archive. A clean rebuild and member checksums were verified. The updated ZIP still requires confirmed private storage. The published recipe and existing approved input preserve the ability to regenerate it.
