@@ -1,6 +1,6 @@
 # Project checkpoint
 
-**Updated 28 November 2026 · Phase 1, methodology checkpoint**
+**Updated 1 December 2026 · Phase 1 progress report and protocol audit**
 
 **Panel:** 11 December 2026, 09:00 IST onwards. **Build freeze:** 6 December. **Working branch:** `main`.
 
@@ -25,7 +25,11 @@ The [lesson](docs/day5-validation-errors.md), per-symbol CSV and waveform figure
 
 ## Paper Part 2
 
-Part 2 retains the Introduction, Literature Survey and ten references from Part 1 and adds Methodology in the supplied IEEE A4 conference template. Word XML checks preserved the original styles, columns, section settings and every previous paragraph. See [the editable manuscript](docs/ECG_Paper_Part_2.docx) and [its source](docs/paper-part-2.md). Methods separates demonstrated preprocessing and CNN selection from the proposed common training budget, controlled noise tests and external evaluation. Desktop pagination still requires a visual proof before printing.
+Part 2 retains the Introduction, Literature Survey and ten references from Part 1 and adds Methodology in the supplied IEEE A4 conference template. Word XML checks preserved the original styles, columns, section settings and every previous paragraph. See [the editable manuscript](docs/ECG_Paper_Part_2.docx) and [its source](docs/paper-part-2.md). Methods separates demonstrated preprocessing and CNN selection from the proposed common training budget, controlled noise tests and external evaluation. Independent rendering of the updated Word file yielded three pages. The latest Part 2 explicitly distinguishes the pilot's best-epoch selection from the planned patience rule and describes the training-noise ablation.
+
+## Progress report and alignment review
+
+The [alignment review](docs/phase1-alignment-review.md) maps the implemented protocol and panel deliverables to synopsis sections 3–4 and the college template. The report is available in the checkpoint download in Word and A4 PDF. Its 15-page print proof was inspected, and the Word render reproduced those page starts. Metric values were checked from the frozen confusion matrix. The 15-test project suite passed. The template cover month and physical signatures await supervisor review.
 
 ## Current stage and decisions
 
@@ -44,9 +48,10 @@ Part 2 retains the Introduction, Literature Survey and ten references from Part 
 
 ## Pending work and exact next steps
 
-1. Day 5 was published on main at 4216bfe. Resume from this checkpoint using the download or current main. Verify the checkout with git status and git log before editing.
-2. Prepare the college progress report using its supplied template and actual Day 1-5 evidence, then prepare slides, speaker notes and a timed rehearsal. Include the Part 2 methodology and request supervisor feedback on pacing, the proposed noise levels, training budget and external evaluation.
-3. Print only after the supervisor reviews the documents and the formatted pages have been proofed. Phase 2 still requires real Mamba backend validation, matched four-model training, ablations, noise curves and final held-out scoring.
+1. Resume from GitHub main and open the checked report proof and current paper drafts for review. The updated version corrects the planned stopping rule, noise ablation and paced-cohort citation scope.
+2. Build the PowerPoint from the report's verified measures and plan. Add speaker notes, team handoffs, a short offline demo and skeptical follow-up questions. Rehearse before the 6 December freeze.
+3. Before printing, confirm the cover month with the supervisor and secure the signature and binding schedule. Print from the verified A4 PDF after corrections are incorporated.
+4. Phase 2 requires a genuine Mamba backend test, matched four-model training, controlled ablations, noise curves and final held-out scoring. Resolve pacing and final decision thresholds before that evaluation.
 
 ## Resuming after an interruption
 

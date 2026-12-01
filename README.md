@@ -69,3 +69,5 @@ Sources: [MIT-BIH v1.0.0](https://physionet.org/content/mitdb/1.0.0/), [recordin
 Replay the saved CNN with `python audit_validation_errors.py` and regenerate the worked trace with `python plot_error_context.py`. [Day 5 teaching notes and evidence](docs/day5-validation-errors.md).
 
 [Paper Part 2 in the supplied A4 template](docs/ECG_Paper_Part_2.docx) and its [source](docs/paper-part-2.md) include the full methodology draft for supervisor review.
+
+The [Phase 1 alignment review](docs/phase1-alignment-review.md) connects the synopsis to the implemented pipeline, the paper and the panel evidence.
