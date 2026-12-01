@@ -1,0 +1,28 @@
+{
+  "slide_count": 12,
+  "report_pages": 15,
+  "talk_budget_seconds": 460,
+  "talk_seconds_by_slide": [
+    25,
+    45,
+    65,
+    35,
+    50,
+    60,
+    65,
+    45,
+    30,
+    40
+  ],
+  "files_sha256": {
+    "ECG_Phase1_Panel.pptx": "69e1e6062321d3cef1d53caf799ba17b8ab3bb48b97525c31eac4c39a85881bb",
+    "ECG_Major_Project_Progress_Report.pdf": "9dc939ce8d326a3af66061fa3f7c4b613afb43b8971f2260b8b9db3d08fa9390",
+    "ECG_Major_Project_Progress_Report.docx": "d5dc85b54a36bf182f35df7ef5740f6e11f5bbb93f0f5541c0e891b7796b1cff",
+    "ECG_Paper_Part_1.docx": "878994eeea6b8c4259d8f315603f07fae0653c43441310577d19273aadc5de8d",
+    "ECG_Paper_Part_2.docx": "3fb2cf034098a2a0b9f08d9022741fb63b7478c2833533b6c75c26a757832def",
+    "ECG_Literature_Inventory_Day1.xlsx": "39e7e0a56ffd5caf0fab9f4d096b33ffe9ba30ad5df77011386ac8dfe16297c9",
+    "ECG_Phase1_Panel_Backup.pdf": "0ca084ac1f09788273515c6297754922e9fcbe88b6c866b0370919c4cbdd7386"
+  },
+  "timed_team_rehearsal": "pending confirmation",
+  "report_cover_month": "November 2026 from supplied template; supervisor confirmation pending"
+}

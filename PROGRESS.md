@@ -1,6 +1,6 @@
 # Project checkpoint
 
-**Updated 1 December 2026 · Day 8 offline rehearsal checkpoint**
+**Updated 1 December 2026 · Day 9 dress-rehearsal candidate**
 
 **Panel:** 11 December 2026, 09:00 IST onwards. **Build freeze:** 6 December. **Working branch:** `main`.
 
@@ -39,6 +39,10 @@ Completed the 12-slide PowerPoint, 12 speaker notes, offline beat walkthrough an
 
 Added `panel_demo.py` and the [offline demo guide](docs/phase1-offline-demo.md). The slim record-101 cache and full validation cache produced identical scores with the verified checkpoint. Sample 135299 maps to S and the CNN predicts N with a softmax score of 0.9753. The [captured output](evidence/panel_demo.json) includes both labels, the crop, logits and checkpoint hash. All 15 project tests passed. The command rejected a missing sample, a changed label and a different checkpoint. The source claims in the closest competitor's IEEE abstract were checked against the slide 3 notes. The author byline and full protocol still require publisher evidence.
 
+## Day 9 checks and completion tracking
+
+The downloadable dress-rehearsal package combines the checked report, both paper drafts, literature workbook, PowerPoint, a 12-page PDF backup and the one-beat demo. Visual proof of all 12 PDF pages was checked. The [package verification record](evidence/day9-package-verification.json) records file digests, the 15-page A4 proof and the 460-second speaking budget. Fifteen tests passed from the fresh checkout, and the frozen validation replay matched the confusion matrix. The [Phase 1 completion record](docs/phase1-completion.md) is the handoff status. A reminder checks it daily and will notify Aditya after required items are closed.
+
 ## Current stage and decisions
 
 - The first demonstrated output is an annotated raw beat. Record 100 has MLII and V5. Sample 2044 is a reference A, grouped into S. The crop is [1972, 2188), with shape (2, 216). Filtering, cohort selection and model training are subsequent stages.
@@ -56,10 +60,10 @@ Added `panel_demo.py` and the [offline demo guide](docs/phase1-offline-demo.md).
 
 ## Pending work and exact next steps
 
-1. Run the team rehearsal with slide 6 and the one-beat prediction. Time the handoffs. Use the original 7:40 speaking plan, then repeat any answer where a teammate omits the cohort, denominator or project limitation. Practice an examiner challenging the closest paper comparison.
-2. Collect author-approved email or ORCID details for the conference template and verify the IEEE IDAP paper byline and full protocol. Confirm cover month, signature slot and binding with the supervisor.
-3. Review the signed print proof and freeze the panel package before 11 December. The planned build freeze is 6 December.
-4. Phase 2 requires a genuine Mamba backend test, matched four-model training, controlled ablations, noise curves and frozen held-out scoring.
+1. Use the [dress-rehearsal guide](docs/phase1-panel-rehearsal.md) for an actual timed run with the team and the offline backup. Record the elapsed time, handoffs and any corrections in the [completion record](docs/phase1-completion.md).
+2. Resolve supervisor feedback, the cover month, approved IEEE author identifiers, the signed hard copy and binding. Document any explicitly accepted limitation on the closest-paper citation.
+3. Freeze the reviewed files and update the completion record with the final revision once all required items are closed. The build freeze is scheduled for 6 December and the panel starts 11 December at 09:00 IST.
+4. Begin Phase 2 after the panel with matched four-model training, controlled ablations, noise curves and held-out scoring.
 
 ## Resuming after an interruption
 

@@ -14,6 +14,12 @@
 
 Slides 11 and 12 support Q&A. Adjust the timing if the panel announces a shorter slot.
 
+## Dress rehearsal
+
+Use a stopwatch from the first word on slide 1 through the last sentence on slide 10. In the middle of the run, practice moving directly from the PowerPoint to the PDF backup, then use the recorded slide-6 output if terminal startup costs too much time. Record the elapsed time, where a handoff ran long, and any answer that mixed our results with a published result. Repeat the affected part and capture the actual time in the [completion record](phase1-completion.md).
+
+If the panel sets a shorter slot, keep the research question, the patient split, one result and the remaining work. Compress slide 6 to the annotation, reference and prediction. Combine slides 7 and 8 in speech by giving the macro-F1 result and one minority-class limitation. Mention both paper parts in one sentence. Slides 11 and 12 stay available for questions.
+
 ## Offline demonstration
 
 Use record 101 on slide 6. Start with sample 135299 and symbol A. The label maps to S. The crop runs from 135227 through 135442 inclusive. Point to the two rows for MLII and V1 and the input shape (2, 216). Explain that sample indices can be converted to seconds at 360 Hz. The earlier reference at 135105 is 0.539 seconds before the target, outside the start at −0.20 seconds. The CNN predicted N. Move to slide 8 to place that example in the 286 S-to-N errors.
