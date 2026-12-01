@@ -71,3 +71,5 @@ Replay the saved CNN with `python audit_validation_errors.py` and regenerate the
 [Paper Part 2 in the supplied A4 template](docs/ECG_Paper_Part_2.docx) and its [source](docs/paper-part-2.md) include the full methodology draft for supervisor review.
 
 The [Phase 1 alignment review](docs/phase1-alignment-review.md) connects the synopsis to the implemented pipeline, the paper and the panel evidence.
+
+The [document checks](docs/phase1-document-verification.md) and [panel rehearsal guide](docs/phase1-panel-rehearsal.md) give the evidence and speaking order for Phase 1.

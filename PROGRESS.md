@@ -1,6 +1,6 @@
 # Project checkpoint
 
-**Updated 1 December 2026 · Phase 1 progress report and protocol audit**
+**Updated 1 December 2026 · Phase 1 panel deck and document verification**
 
 **Panel:** 11 December 2026, 09:00 IST onwards. **Build freeze:** 6 December. **Working branch:** `main`.
 
@@ -31,6 +31,10 @@ Part 2 retains the Introduction, Literature Survey and ten references from Part 
 
 The [alignment review](docs/phase1-alignment-review.md) maps the implemented protocol and panel deliverables to synopsis sections 3–4 and the college template. The report is available in the checkpoint download in Word and A4 PDF. Its 15-page print proof was inspected, and the Word render reproduced those page starts. Metric values were checked from the frozen confusion matrix. The 15-test project suite passed. The template cover month and physical signatures await supervisor review.
 
+## Panel materials and source corrections
+
+Completed the 12-slide PowerPoint, 12 speaker notes, offline beat walkthrough and a 7:40 team rehearsal plan. The corrected literature workbook changes F03 and C02, preserves all paper IDs, and matches both tables to the source CSVs. Paper Parts 1 and 2 preserve the supplied A4 template styles and clarify the split-unit terminology. The 15-page report proof is unchanged after geometry, typography, citation and contents checks. See [document verification](docs/phase1-document-verification.md) and [rehearsal](docs/phase1-panel-rehearsal.md). The downloadable panel package includes the deck, report, current paper drafts and restoration bundle.
+
 ## Current stage and decisions
 
 - The first demonstrated output is an annotated raw beat. Record 100 has MLII and V5. Sample 2044 is a reference A, grouped into S. The crop is [1972, 2188), with shape (2, 216). Filtering, cohort selection and model training are subsequent stages.
@@ -48,10 +52,10 @@ The [alignment review](docs/phase1-alignment-review.md) maps the implemented pro
 
 ## Pending work and exact next steps
 
-1. Resume from GitHub main and open the checked report proof and current paper drafts for review. The updated version corrects the planned stopping rule, noise ablation and paced-cohort citation scope.
-2. Build the PowerPoint from the report's verified measures and plan. Add speaker notes, team handoffs, a short offline demo and skeptical follow-up questions. Rehearse before the 6 December freeze.
-3. Before printing, confirm the cover month with the supervisor and secure the signature and binding schedule. Print from the verified A4 PDF after corrections are incorporated.
-4. Phase 2 requires a genuine Mamba backend test, matched four-model training, controlled ablations, noise curves and final held-out scoring. Resolve pacing and final decision thresholds before that evaluation.
+1. Review the document verification and test results. Rehearse the deck as a team, reduce timings if the panel announces a shorter slot and practice the closest-paper objections.
+2. Collect author-approved email or ORCID details for the conference template and verify the IEEE IDAP paper byline and full protocol. Confirm cover month, signature slot and binding with the supervisor.
+3. Review the signed print proof and freeze the panel package before 11 December. The planned build freeze is 6 December.
+4. Phase 2 requires a genuine Mamba backend test, matched four-model training, controlled ablations, noise curves and frozen held-out scoring.
 
 ## Resuming after an interruption
 
