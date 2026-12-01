@@ -1,8 +1,8 @@
 # State Space Model and ECG Based Arrhythmia Classification
 
-Can a compact CNN–Mamba classify annotated beats from unseen patients at a worthwhile cost in accuracy, noise robustness and latency? We will compare it with CNN, Mamba and Transformer baselines under one patient-grouped protocol. This branch contains the November 2026 restart.
+Can a compact CNN–Mamba classify annotated beats from unseen patients at a worthwhile cost in accuracy, noise robustness and latency? We will compare it with CNN, Mamba and Transformer baselines under one patient-grouped protocol.
 
-## Run the Day 1 example
+## Run the introductory example
 
 Use Python 3.12 in the repository root. The commands below are for Windows PowerShell.
 
@@ -20,7 +20,7 @@ On macOS or Linux, create the environment with `python3.12 -m venv .venv` and su
 The [published demonstration trace](evidence/beat.png) and its [machine-readable crop](evidence/beat.json) come from record 100. The WFDB sample named 100s is its first minute. At sample 2044 the reference annotator marked an atrial premature beat. Its group is S. Use `--sample 370` to compare a normal beat. Output defaults to `outputs/demo/`.
 
 - `demo.py` reads the pinned two-channel WFDB 212 example, checks both signal checksums, decodes the annotations present in this fixture and slices a half-open window.
-- `plot_beat.py` plots calibrated raw values from both channels on a common scale. The training filter and z-score stage are scheduled separately.
+- `plot_beat.py` plots calibrated raw values from both channels on a common scale. The training pipeline applies its documented filtering and normalization to the development cohort.
 - `tests/` covers annotation parsing, crops, channel order, patient grouping, filtering and scoring. Install `requirements-preprocess.txt` for the complete suite.
 - `evidence/` holds the small reference output. Raw datasets and run directories are excluded from Git.
 
@@ -50,7 +50,7 @@ The split script reads the versioned Day 2 audit CSVs. The preprocessing command
 
 Start with [PROGRESS.md](PROGRESS.md) when resuming. It records checked outputs, source references, unresolved decisions and the next action.
 
-The [ten-day roadmap](docs/phase1-plan.md) lists the proposed Phase 1 boundary, review dates, experimental decisions and Phase 2 work. The [Excel literature workbook](docs/ECG_Literature_Inventory_Day1.xlsx) contains both the [paper inventory](docs/literature.csv) and the [synopsis citation audit](docs/synopsis-citations.csv). Its paper IDs remain stable as the review deepens.
+The [experimental roadmap](docs/phase1-plan.md) describes the benchmark, comparison controls and planned evaluation. The [Excel literature workbook](docs/ECG_Literature_Inventory_Day1.xlsx) contains both the [paper inventory](docs/literature.csv) and the [synopsis citation audit](docs/synopsis-citations.csv). Its paper IDs remain stable as the review deepens.
 
 The Day 1 demonstration uses MLII and V5. The development cohort uses the named MLII and V1 pair with patient-level groups.
 
@@ -76,4 +76,4 @@ The [document checks](docs/phase1-document-verification.md) and [panel rehearsal
 
 [Replay one ECG beat for the panel](docs/phase1-offline-demo.md) with the frozen CNN, a local one-beat cache and the saved slide 6 result.
 
-See the [Phase 1 completion record](docs/phase1-completion.md) for verified work, remaining approvals and the study handoff.
+See the [Phase 1 completion record](docs/phase1-completion.md) for verified work, remaining approvals and the panel handoff.
