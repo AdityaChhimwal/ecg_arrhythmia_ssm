@@ -12,6 +12,10 @@
 | Verify the report and presentation review copies | [Document verification](docs/phase1-document-verification.md), [package checks](evidence/day9-package-verification.json) and [rehearsal guide](docs/phase1-panel-rehearsal.md) | The report proof spans 15 A4 pages. The panel deck has 12 slides and a PDF backup. |
 | Reproduce a panel example offline | [Offline demo](docs/phase1-offline-demo.md) and [captured output](evidence/panel_demo.json) | The frozen CNN predicts N for reference sample 135299 of record 101, whose reference class is S. The slim and full caches reproduced the same output. |
 
+## Matched development comparison
+
+The [four-model comparison](docs/development-comparison.md) evaluated the CNN, standalone selective SSM, Transformer and CNN–SSM hybrid on the same development patients. It used training-derived class weights and a common three-epoch budget. Each saved model reproduced its selected confusion matrix. The existing report baseline uses a separate five-epoch CNN run.
+
 ## Scope and open work
 
 - [Synopsis alignment](docs/phase1-alignment-review.md) tracks the numbered core objectives and their evidence.

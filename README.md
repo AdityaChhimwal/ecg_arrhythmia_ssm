@@ -77,3 +77,5 @@ The [document checks](docs/phase1-document-verification.md) and [panel rehearsal
 [Replay one ECG beat for the panel](docs/phase1-offline-demo.md) with the frozen CNN, a local one-beat cache and the saved slide 6 result.
 
 See the [Phase 1 completion record](docs/phase1-completion.md) for verified work, remaining approvals and the panel handoff.
+
+[Run the matched four-model development comparison](docs/development-comparison.md) on the same frozen patient split.

@@ -7,6 +7,7 @@ This record tracks Phase 1 readiness for the panel. Mark **COMPLETE** once every
 | Required item | Status | Evidence or confirmation needed |
 |---|---|---|
 | Reproducible patient-disjoint development pipeline | Verified | [Split manifest](../evidence/split/mitbih_v1.csv), [CNN results](../evidence/cnn/validation.json) and [validation replay](../evidence/error-audit/replay.json). |
+| Synopsis objectives | Development evidence available | Objective 1 is complete. The four-model validation comparison under Objective 2 is complete. Objective 3 has efficiency measurements. Confirm that this scope meets the Phase 1 review requirement. [Objective audit](phase1-alignment-review.md). |
 | Phase 1 technical checks | Verified | All 15 project tests pass. The offline package reruns the record-101 example using one cached beat and the frozen checkpoint. [Captured output](../evidence/panel_demo.json) and [reproduction steps](phase1-offline-demo.md). |
 | Progress report, literature inventory and both paper drafts | Verified as review copies | The [verification record](phase1-document-verification.md) covers the 15-page A4 proof, the supplied conference template, references and the 22-paper workbook. |
 | Presentation and offline backup | Verified | The downloadable dress-rehearsal package has 12 PowerPoint slides with speaker notes, a checked 12-page landscape PDF backup and the sample-135299 demo. [Rehearsal guide](phase1-panel-rehearsal.md). |
