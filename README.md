@@ -79,3 +79,7 @@ The [document checks](docs/phase1-document-verification.md) and [panel rehearsal
 See the [Phase 1 completion record](docs/phase1-completion.md) for verified work, remaining approvals and the panel handoff.
 
 [Run the matched four-model development comparison](docs/development-comparison.md) on the same frozen patient split.
+
+## Verify the Phase 1 evidence
+
+Run `python verify_phase1_evidence.py` from the repository root to recompute the saved clean metrics and all 60 paired synthetic-noise trials. See the [comparison and reproduction commands](docs/development-comparison.md) and the [synopsis alignment](docs/phase1-alignment-review.md).

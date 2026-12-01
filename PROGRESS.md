@@ -22,3 +22,12 @@ The [four-model comparison](docs/development-comparison.md) evaluated the CNN, s
 - The record-100 example uses MLII and V5. The model benchmark uses MLII and V1. Records 201 and 202 belong to one patient and are assigned together.
 - The validation Q group contains six unclassifiable beats from two patients. Report Q by annotation symbol and supporting patients. The held-out patients remain reserved for final scoring.
 - The [Phase 1 completion record](docs/phase1-completion.md) tracks technical checks, supervisor review, submission requirements and timed rehearsal confirmation.
+
+## Recovery and verification checkpoint
+
+- Base of this recovery milestone: `515ac13638e1ccd99f9cba8f4c4210e7fb9bf2e5`. Follow the [recovery branch](https://github.com/AdityaChhimwal/ecg_arrhythmia_ssm/tree/recovery/phase1-review) for its current published tip.
+- The five recovered commits and their three-epoch clean evidence are preserved. The four original unpublished two-epoch commit objects and noise matrices were unavailable. Their substantive robustness and verification scope is represented here by a separately measured three-epoch sweep.
+- The four regenerated checkpoints matched the published clean confusion matrices. [Noise evidence](evidence/model-comparison/noise_validation.json) records 60 paired trials. The [reproduction commands](docs/development-comparison.md#paired-synthetic-noise-sensitivity) and `verify_phase1_evidence.py` audit the result scope, split hash, class supports, checkpoint selection and saved metrics.
+- Run `python -m unittest discover -s tests -q` with the pinned CPU environment and demo fixture. All 19 tests passed in the recovery checkout, including checks for SNR and identical perturbed inputs across architectures.
+- Prioritize a synchronized private review copy, supervisor confirmation, and rehearsal. Keep the held-out patients reserved. For Phase 2, freeze the recorded-noise protocol, capacity and context controls, backend measurements and the conditional INCART decision before final scoring.
+- Keep technical changes recoverable in the remote repository. Preserve approved academic copies and any checkpoints required for review separately. Verify the remote ref and artifact checksums before reporting publication.
