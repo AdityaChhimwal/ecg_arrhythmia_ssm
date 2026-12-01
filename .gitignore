@@ -4,3 +4,17 @@ __pycache__/
 .env
 data/
 outputs/
+
+# Local review and submission copies
+.env.*
+!.env.example
+private/
+submission/
+review/
+*.bundle
+ECG_Phase1_*.zip
+ECG_Paper_Part_*.docx
+ECG_Major_Project_Progress_Report.*
+ECG_Phase1_Panel*.pdf
+ECG_Phase1_Panel*.pptx
+~$*
