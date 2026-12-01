@@ -1,6 +1,6 @@
 # Project checkpoint
 
-**Updated 1 December 2026 · Phase 1 panel deck and document verification**
+**Updated 1 December 2026 · Day 8 offline rehearsal checkpoint**
 
 **Panel:** 11 December 2026, 09:00 IST onwards. **Build freeze:** 6 December. **Working branch:** `main`.
 
@@ -35,6 +35,10 @@ The [alignment review](docs/phase1-alignment-review.md) maps the implemented pro
 
 Completed the 12-slide PowerPoint, 12 speaker notes, offline beat walkthrough and a 7:40 team rehearsal plan. The corrected literature workbook changes F03 and C02, preserves all paper IDs, and matches both tables to the source CSVs. Paper Parts 1 and 2 preserve the supplied A4 template styles and clarify the split-unit terminology. The 15-page report proof is unchanged after geometry, typography, citation and contents checks. See [document verification](docs/phase1-document-verification.md) and [rehearsal](docs/phase1-panel-rehearsal.md). The downloadable panel package includes the deck, report, current paper drafts and restoration bundle.
 
+## Day 8 offline demonstration
+
+Added `panel_demo.py` and the [offline demo guide](docs/phase1-offline-demo.md). The slim record-101 cache and full validation cache produced identical scores with the verified checkpoint. Sample 135299 maps to S and the CNN predicts N with a softmax score of 0.9753. The [captured output](evidence/panel_demo.json) includes both labels, the crop, logits and checkpoint hash. All 15 project tests passed. The command rejected a missing sample, a changed label and a different checkpoint. The source claims in the closest competitor's IEEE abstract were checked against the slide 3 notes. The author byline and full protocol still require publisher evidence.
+
 ## Current stage and decisions
 
 - The first demonstrated output is an annotated raw beat. Record 100 has MLII and V5. Sample 2044 is a reference A, grouped into S. The crop is [1972, 2188), with shape (2, 216). Filtering, cohort selection and model training are subsequent stages.
@@ -52,7 +56,7 @@ Completed the 12-slide PowerPoint, 12 speaker notes, offline beat walkthrough an
 
 ## Pending work and exact next steps
 
-1. Review the document verification and test results. Rehearse the deck as a team, reduce timings if the panel announces a shorter slot and practice the closest-paper objections.
+1. Run the team rehearsal with slide 6 and the one-beat prediction. Time the handoffs. Use the original 7:40 speaking plan, then repeat any answer where a teammate omits the cohort, denominator or project limitation. Practice an examiner challenging the closest paper comparison.
 2. Collect author-approved email or ORCID details for the conference template and verify the IEEE IDAP paper byline and full protocol. Confirm cover month, signature slot and binding with the supervisor.
 3. Review the signed print proof and freeze the panel package before 11 December. The planned build freeze is 6 December.
 4. Phase 2 requires a genuine Mamba backend test, matched four-model training, controlled ablations, noise curves and frozen held-out scoring.

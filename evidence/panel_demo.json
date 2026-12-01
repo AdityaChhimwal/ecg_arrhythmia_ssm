@@ -1,0 +1,35 @@
+{
+  "split": "validation",
+  "record": "101",
+  "sampling_hz": 360,
+  "leads": [
+    "MLII",
+    "V1"
+  ],
+  "annotation_sample": 135299,
+  "reference_symbol": "A",
+  "target_class": "S",
+  "crop_start": 135227,
+  "crop_stop_exclusive": 135443,
+  "model_input_shape": [
+    1,
+    2,
+    216
+  ],
+  "predicted_class": "N",
+  "logits": {
+    "N": 3.151127815246582,
+    "S": -0.6097184419631958,
+    "V": -4.07119083404541,
+    "F": -3.4974677562713623,
+    "Q": -9.49854850769043
+  },
+  "softmax_scores": {
+    "N": 0.9753307104110718,
+    "S": 0.022690139710903168,
+    "V": 0.0007120963418856263,
+    "F": 0.001263872953131795,
+    "Q": 3.1294448490370996e-06
+  },
+  "checkpoint_sha256": "015ef8bee89e9d8ade0aeb2397980d3504bf559e23e37ad2760f08ad6d2dcbed"
+}

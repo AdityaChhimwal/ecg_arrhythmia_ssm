@@ -18,7 +18,9 @@ Slides 11 and 12 support Q&A. Adjust the timing if the panel announces a shorter
 
 Use record 101 on slide 6. Start with sample 135299 and symbol A. The label maps to S. The crop runs from 135227 through 135442 inclusive. Point to the two rows for MLII and V1 and the input shape (2, 216). Explain that sample indices can be converted to seconds at 360 Hz. The earlier reference at 135105 is 0.539 seconds before the target, outside the start at −0.20 seconds. The CNN predicted N. Move to slide 8 to place that example in the 286 S-to-N errors.
 
-With the development cache and saved model present, run this once before the live session from the checkout root:
+For the 60-second demonstration, run `python panel_demo.py` from the downloadable demonstration folder after installing the requirements. The [demo guide](phase1-offline-demo.md) walks through the logits and softmax scores.
+
+Use the full development cache to verify the complete confusion matrix before rehearsal. With the saved model present, run this once from the checkout root:
 
 ```powershell
 .\.venv\Scripts\python audit_validation_errors.py

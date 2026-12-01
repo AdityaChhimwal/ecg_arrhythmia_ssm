@@ -73,3 +73,5 @@ Replay the saved CNN with `python audit_validation_errors.py` and regenerate the
 The [Phase 1 alignment review](docs/phase1-alignment-review.md) connects the synopsis to the implemented pipeline, the paper and the panel evidence.
 
 The [document checks](docs/phase1-document-verification.md) and [panel rehearsal guide](docs/phase1-panel-rehearsal.md) give the evidence and speaking order for Phase 1.
+
+[Replay one ECG beat for the panel](docs/phase1-offline-demo.md) with the frozen CNN, a local one-beat cache and the saved slide 6 result.
