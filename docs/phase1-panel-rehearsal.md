@@ -1,24 +1,26 @@
 # Phase 1 viva and rehearsal
 
-## 7 minutes 40 seconds
+## Speaking budget of 7 minutes 15 seconds
 
-| Time | Slides | Lead | What the panel should hear |
-|---|---|---|---|
-| 0:00–1:10 | 1–2 | Pipeline presenter | State the exact project title and explain the input, target and patient split. |
-| 1:10–2:15 | 3 | Literature presenter | Credit prior work and identify the dimensions needed for comparison. |
-| 2:15–3:40 | 4–5 | Evaluation presenter | State the research question and explain the frozen patient grouping. |
-| 3:40–5:45 | 6–7 | Pipeline presenter | Trace one beat from its annotation to the prediction and derive one score. |
-| 5:45–6:30 | 8 | Evaluation presenter | Explain the S-to-N errors and the thin Q evidence. |
-| 6:30–7:00 | 9 | Literature presenter | State what each paper draft contains and what is still being checked. |
-| 7:00–7:40 | 10 | Evaluation presenter | Explain the planned controls, then close with the research question. |
+| Slides | Lead | Budget | Demonstration |
+|---|---|---:|---|
+| 1–2 | Pipeline presenter | 55 s | Introduce the team, the input, target and patient split. |
+| 3 | Literature presenter | 45 s | Explain the closest four-group paper and the five-group project question. |
+| 4–5 | Evaluation presenter | 65 s | Explain the objectives and the 27/6/6 patient groups. |
+| 6–7 | Pipeline presenter | 100 s | Run the record-101 example and explain the five-epoch CNN pilot. |
+| 8 | Evaluation presenter | 35 s | Explain S-to-N errors and the six validation Q beats. |
+| 9 | Pipeline presenter | 45 s | Read the matched clean macro-F1 and CPU measurements. |
+| 10 | Evaluation presenter | 40 s | Explain the shared synthetic noise and hybrid failure at −6 dB. |
+| 11 | Literature presenter | 20 s | State the contents of each paper. |
+| 12 | Evaluation presenter | 30 s | Describe the Phase 2 controls and the reserved test patients. |
 
-Slides 11 and 12 support Q&A. Adjust the timing if the panel announces a shorter slot.
+Slides 13 and 14 are Q&A backups. The budget is a target for the first timed team run.
 
 ## Dress rehearsal
 
-Use a stopwatch from the first word on slide 1 through the last sentence on slide 10. In the middle of the run, practice moving directly from the PowerPoint to the PDF backup, then use the recorded slide-6 output if terminal startup costs too much time. Record the elapsed time, where a handoff ran long, and any answer that mixed our results with a published result. Repeat the affected part and capture the actual time in the [completion record](phase1-completion.md).
+Use a stopwatch from the first word on slide 1 through the last sentence on slide 12. In the middle of the run, practice moving directly from the PowerPoint to the PDF backup, then use the recorded slide-6 output if terminal startup costs too much time. Record the elapsed time, where a handoff ran long, and any answer that mixed our results with a published result. Repeat the affected part and capture the actual time in the [completion record](phase1-completion.md).
 
-If the panel sets a shorter slot, keep the research question, the patient split, one result and the remaining work. Compress slide 6 to the annotation, reference and prediction. Combine slides 7 and 8 in speech by giving the macro-F1 result and one minority-class limitation. Mention both paper parts in one sentence. Slides 11 and 12 stay available for questions.
+If the panel sets a shorter slot, keep the research question, the patient split, one result and the remaining work. Compress slide 6 to the annotation, reference and prediction. Combine slides 7 and 8 in speech by giving the macro-F1 result and one minority-class limitation. Mention both paper parts in one sentence. Slides 13 and 14 stay available for questions.
 
 ## Offline demonstration
 

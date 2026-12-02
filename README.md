@@ -1,85 +1,69 @@
 # State Space Model and ECG Based Arrhythmia Classification
 
-Can a compact CNN–Mamba classify annotated beats from unseen patients at a worthwhile cost in accuracy, noise robustness and latency? We will compare it with CNN, Mamba and Transformer baselines under one patient-grouped protocol.
+This B.Tech project compares four lightweight classifiers on the same annotated heartbeats from unseen patients. The inputs are MLII and V1 waveforms cropped around a reference beat. The output is one of five groups (N, S, V, F, Q).
 
-## Run the introductory example
+## Run the Phase 1 demonstration
 
-Use Python 3.12 in the repository root. The commands below are for Windows PowerShell.
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python demo.py
-.\.venv\Scripts\python -m unittest discover -s tests -p test_demo.py -v
-```
-
-On macOS or Linux, create the environment with `python3.12 -m venv .venv` and substitute `.venv/bin/python` for the Windows interpreter. The first run downloads 65 KB from the version-pinned WFDB source distribution. Each subsequent run checks the cached data against SHA-256. For offline use, copy the same three 100s files into `data/demo/` first.
-
-## What you can reproduce
-
-The [published demonstration trace](evidence/beat.png) and its [machine-readable crop](evidence/beat.json) come from record 100. The WFDB sample named 100s is its first minute. At sample 2044 the reference annotator marked an atrial premature beat. Its group is S. Use `--sample 370` to compare a normal beat. Output defaults to `outputs/demo/`.
-
-- `demo.py` reads the pinned two-channel WFDB 212 example, checks both signal checksums, decodes the annotations present in this fixture and slices a half-open window.
-- `plot_beat.py` plots calibrated raw values from both channels on a common scale. The training pipeline applies its documented filtering and normalization to the development cohort.
-- `tests/` covers annotation parsing, crops, channel order, patient grouping, filtering and scoring. Install `requirements-cnn.txt` for the complete suite.
-- `evidence/` holds the small reference output. Raw datasets and run directories are excluded from Git.
-
-## Evidence and decisions
-
-### Reproduce the full MIT-BIH audit
+**From a fresh clone**, the following command audits the versioned development evidence. It uses only Python's standard library and runs offline.
 
 ```powershell
-.\.venv\Scripts\python -m pip install -r requirements-audit.txt
-.\.venv\Scripts\python download_mitbih.py
-.\.venv\Scripts\python audit_mitbih.py
+py -3.13 verify_phase1_evidence.py
 ```
 
-The download is about 94 MB. The audit decodes the waveforms and reads all reference annotations using WFDB. It writes three CSVs under `outputs/audit/`. See the [audit findings and CSV descriptions](docs/day2-audit.md).
+Expected summary: `Verified 40 recordings, 4 clean results and 60 paired noise trials`.
 
-### Prepare the fixed development split and score its majority baseline
+**For live inference**, extract the private panel ZIP and open its `Project` folder in VS Code. It includes the frozen CNN, the record-101 input and the record-100 teaching fixture. Prepare the Windows environment once while online. Run from the project root.
 
 ```powershell
-.\.venv\Scripts\python -m pip install -r requirements-preprocess.txt
-.\.venv\Scripts\python split_mitbih.py
-.\.venv\Scripts\python preprocess_mitbih.py
-.\.venv\Scripts\python majority_baseline.py
-.\.venv\Scripts\python -m unittest discover -s tests -p test_pipeline.py -v
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-cnn.txt
+.\.venv\Scripts\python.exe panel_demo.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The split script reads the versioned Day 2 audit CSVs. The preprocessing command reads the downloaded corpus. The [Day 3 evidence](docs/day3-pipeline.md) links the frozen record assignment, support by annotation symbol, and the validation confusion matrix.
+In VS Code, use **Terminal → Run Task** and select **Verify Phase 1 evidence**, **Replay panel beat** or **Run project tests** after creating the environment. On Linux or macOS, use `.venv/bin/python` and install a PyTorch build appropriate for the platform. The reference environment is Windows, Python 3.13 and PyTorch CPU 2.9.1.
 
-Start with [PROGRESS.md](PROGRESS.md) when resuming. It records checked outputs, source references, unresolved decisions and the next action.
+The [panel example](docs/phase1-offline-demo.md) replays an actual classification error. Record 101, sample 135299, has reference symbol A (group S). The five-epoch pilot CNN predicts N on a 2 × 216 input. Compare the output with the [saved prediction](evidence/panel_demo.json). The [record-100 teaching example](demo.py) uses MLII/V5 and can download its checksum-verified fixture on the first run.
 
-The [experimental roadmap](docs/phase1-plan.md) describes the benchmark, comparison controls and planned evaluation. The [Excel literature workbook](docs/ECG_Literature_Inventory_Day1.xlsx) contains both the [paper inventory](docs/literature.csv) and the [synopsis citation audit](docs/synopsis-citations.csv). Its paper IDs remain stable as the review deepens.
+## Phase 1 findings
 
-The Day 1 demonstration uses MLII and V5. The development cohort uses the named MLII and V1 pair with patient-level groups.
+The audit retained 40 recordings from 39 patients. The frozen groups contain 27 training, six validation and six reserved test patients. The matched experiment used the same 63,573 training beats, 14,449 validation beats, minibatch order, training weights and three-epoch budget for all four architectures.
 
-### Train the compact CNN and reproduce the validation run
+| Architecture | Clean macro-F1 | Macro-F1 at 0 dB¹ | Parameters | Median CPU inference |
+|---|---:|---:|---:|---:|
+| CNN | 0.3197 | 0.2667 | 8,933 | 0.422 ms |
+| Mamba-style SSM | 0.3077 | 0.1605 | 2,597 | 1.834 ms |
+| Transformer | 0.3061 | 0.2287 | 3,013 | 1.628 ms |
+| CNN–SSM hybrid | 0.3061 | 0.0308 | 10,597 | 2.191 ms |
+
+¹ Mean across three paired synthetic-noise draws. Times are batch-one FP32 forward passes on the recorded CPU implementation. The CNN led on clean macro-F1 and median inference time. The hybrid predicted S for every validation beat at −6 dB. The separate five-epoch pilot scored 0.3322 versus 0.1905 for always predicting N. The six reserved patients have no reported performance scores. [Clean results, class metrics and noise analysis](docs/development-comparison.md)
+
+## Reproduce the development pipeline
+
+After installing the CPU requirements above, run the commands below from the project root. The first command downloads the MIT-BIH corpus. The preprocessing and training commands operate on development patients.
 
 ```powershell
-.\.venv\Scripts\python -m pip install -r requirements-cnn.txt
-.\.venv\Scripts\python -m unittest discover -s tests -v
-.\.venv\Scripts\python train_cnn.py --epochs 5
+.\.venv\Scripts\python.exe download_mitbih.py
+.\.venv\Scripts\python.exe audit_mitbih.py
+.\.venv\Scripts\python.exe split_mitbih.py
+.\.venv\Scripts\python.exe preprocess_mitbih.py
+.\.venv\Scripts\python.exe majority_baseline.py
+.\.venv\Scripts\python.exe train_cnn.py --epochs 5
+.\.venv\Scripts\python.exe audit_validation_errors.py
+.\.venv\Scripts\python.exe compare_models.py
+.\.venv\Scripts\python.exe evaluate_noise.py
 ```
 
-The training command reads the preprocessed development cache. It saves a checkpoint, class scores and confusion matrix under `outputs/cnn/`. The [CNN walkthrough](docs/day4-cnn-walkthrough.md) works through a real beat, every tensor shape and the measured errors from the versioned pilot in `evidence/cnn/`. [Paper Part 1](docs/paper-part-1.md) contains the introduction and literature survey.
+`data/` holds raw inputs. `outputs/` holds local caches, weights and runs. `evidence/` contains the versioned audit tables, split, confusion matrices and performance measurements. `tests/` covers decoding, preprocessing, leakage checks, model gradients, paired perturbations and result verification.
 
-Sources: [MIT-BIH v1.0.0](https://physionet.org/content/mitdb/1.0.0/), [recording and patient notes](https://physionet.org/physiobank/database/html/mitdbdir/intro.htm), [WFDB 100s provenance](https://physionet.org/physiotools/wpg/wpg_8.htm), [version-pinned sample files](https://github.com/bemoody/wfdb/tree/de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1/data).
+## Project and panel materials
 
-Replay the saved CNN with `python audit_validation_errors.py` and regenerate the worked trace with `python plot_error_context.py`. [Day 5 teaching notes and evidence](docs/day5-validation-errors.md).
-
-[The Part 2 manuscript source](docs/paper-part-2.md) describes the methodology.
-
-The [Phase 1 alignment review](docs/phase1-alignment-review.md) connects the synopsis to the implemented pipeline, the paper and the panel evidence.
-
-The [document checks](docs/phase1-document-verification.md) and [panel rehearsal guide](docs/phase1-panel-rehearsal.md) give the evidence and speaking order for Phase 1.
-
-[Replay one ECG beat for the panel](docs/phase1-offline-demo.md) with the frozen CNN, a local one-beat cache and the saved slide 6 result.
-
-See the [Phase 1 completion record](docs/phase1-completion.md) for verified work, remaining approvals and the panel handoff.
-
-[Run the matched four-model development comparison](docs/development-comparison.md) on the same frozen patient split.
-
-## Verify the Phase 1 evidence
-
-Run `python verify_phase1_evidence.py` from the repository root to check the frozen cohort and development class support against the annotation audit, and recompute the metrics from the saved clean and 60 paired synthetic-noise confusion matrices. See the [comparison and reproduction commands](docs/development-comparison.md) and the [synopsis alignment](docs/phase1-alignment-review.md).
+| Material | Where to find it |
+|---|---|
+| Objective-by-objective evidence and expected outcomes | [Synopsis alignment](docs/phase1-alignment-review.md) |
+| Technical status, submission requirements and next steps | [Completion record](docs/phase1-completion.md) and [progress log](PROGRESS.md) |
+| Literature survey, source limitations and citation audit | [22-paper workbook](docs/ECG_Literature_Inventory_Day1.xlsx) |
+| Manuscripts | [Part 1](docs/paper-part-1.md) and [Part 2 with methodology](docs/paper-part-2.md) |
+| Talk, demonstration and examiner questions | [Rehearsal guide](docs/phase1-panel-rehearsal.md) |
+| Report, editable papers, slides, PDF backups and runnable project | Private panel ZIP distributed to the team |
+| Primary dataset and teaching fixture | [MIT-BIH v1.0.0](https://physionet.org/content/mitdb/1.0.0/) and [WFDB sample files](https://github.com/bemoody/wfdb/tree/de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1/data) |
