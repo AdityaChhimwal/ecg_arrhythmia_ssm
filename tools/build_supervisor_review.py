@@ -278,7 +278,8 @@ def main():
         write("Demo/"+name,(source/name).read_bytes())
     write("Demo/evidence/error-audit/replay.json",(source/"evidence/error-audit/replay.json").read_bytes())
     for name in ["model-comparison/validation.json","model-comparison/noise_validation.json",
-                 "split/protocol.json","split/mitbih_v1.csv","split/support.csv"]:
+                 "split/protocol.json", "split/mitbih_v1.csv", "split/support.csv",
+                 "audit/records.csv", "audit/symbols.csv"]:
         write("Evidence/"+name,(source/"evidence"/name).read_bytes())
     write("Evidence/Synopsis_Alignment.md",(source/"docs/phase1-alignment-review.md").read_bytes())
     write("Evidence/verify_phase1_evidence.py",

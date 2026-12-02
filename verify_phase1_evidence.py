@@ -10,6 +10,8 @@ from pathlib import Path
 EVIDENCE = Path(__file__).resolve().parent / "evidence"
 MODELS = ("cnn", "mamba", "transformer", "cnn_mamba")
 CLASSES = ("N", "S", "V", "F", "Q")
+SNR_DB = (24, 12, 6, 0, -6)
+NOISE_SEEDS = (20261201, 20261202, 20261203)
 
 
 def read_json(path):
@@ -19,6 +21,10 @@ def read_json(path):
 def read_csv(path):
     with (EVIDENCE / path).open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
+
+
+def digest(path):
+    return sha256((EVIDENCE / path).read_bytes()).hexdigest()
 
 
 def require(condition, message):
@@ -54,28 +60,60 @@ def check_metrics(saved, calculated, prefix):
         check_number(saved[key], value, f"{prefix}: wrong {key}")
 
 
+def check_split(manifest, split):
+    for name in ("records.csv", "symbols.csv"):
+        require(digest(f"audit/{name}") == split["audit_sha256"][name], f"Audit hash mismatch: {name}")
+    records = {row["record_id"]: row for row in read_csv("audit/records.csv")
+               if row["strict_pair"] == "True"}
+    require(len(manifest) == len(records) and {row["record_id"] for row in manifest} == records.keys(),
+            "Manifest differs from the audited two-lead cohort")
+    membership = {fold: set() for fold in ("train", "validation", "test")}
+    for row in manifest:
+        audited = records[row["record_id"]]
+        channels = f"{row['mlii_channel']} {row['v1_channel']}"
+        require(row["patient_id"] == audited["patient_id"] and channels == audited["strict_channel_order"],
+                f"Patient or lead order differs from audit for record {row['record_id']}")
+        membership[row["split"]].add(row["patient_id"])
+    union = set.union(*membership.values())
+    require(len(union) == sum(map(len, membership.values())), "Patient leakage")
+    require({k: len(v) for k, v in membership.items()} == split["patient_counts"], "Wrong patient counts")
+    return records, membership
+
+
+def check_development_support(manifest, records):
+    support_rows = read_csv("split/support.csv")
+    by_fold = {}
+    for fold in ("train", "validation"):
+        audited = [records[row["record_id"]] for row in manifest if row["split"] == fold]
+        saved = [(row["label"], int(row["beats"]), int(row["contributing_patients"]))
+                 for row in support_rows if row["split"] == fold and row["kind"] == "class"]
+        expected = []
+        for label in CLASSES:
+            beats = sum(int(row[label]) for row in audited)
+            patients = {row["patient_id"] for row in audited if int(row[label]) > 0}
+            expected.append((label, beats, len(patients)))
+        require(saved == expected, f"Wrong audited class support for {fold}")
+        by_fold[fold] = {label: beats for label, beats, _ in expected}
+    return by_fold
+
+
 def verify():
     manifest = read_csv("split/mitbih_v1.csv")
     split = read_json("split/protocol.json")
     clean = read_json("model-comparison/validation.json")
     noisy = read_json("model-comparison/noise_validation.json")
-    manifest_sha = sha256((EVIDENCE / "split/mitbih_v1.csv").read_bytes()).hexdigest()
+    manifest_sha = digest("split/mitbih_v1.csv")
     require(all(x["manifest_sha256"] == manifest_sha for x in (split, clean, noisy)), "Manifest hash mismatch")
-    clean_sha = sha256((EVIDENCE / "model-comparison/validation.json").read_bytes()).hexdigest()
+    clean_sha = digest("model-comparison/validation.json")
     require(noisy["reference_sha256"] == clean_sha, "Noise evidence references a different clean run")
     require(clean["scope"] == noisy["scope"] == "development validation only", "Invalid result scope")
     require(tuple(clean["classes"]) == tuple(noisy["classes"]) == CLASSES, "Class order mismatch")
     require(set(clean["models"]) == set(noisy["checkpoint_sha256"]) == set(MODELS), "Missing model")
 
-    membership = {fold: set() for fold in ("train", "validation", "test")}
-    for row in manifest:
-        membership[row["split"]].add(row["patient_id"])
-    union = set.union(*membership.values())
-    require(len(union) == sum(map(len, membership.values())), "Patient leakage")
-    require({k: len(v) for k, v in membership.items()} == split["patient_counts"], "Wrong patient counts")
-    supports = {row["label"]: int(row["beats"]) for row in read_csv("split/support.csv")
-                if row["split"] == "validation" and row["kind"] == "class"}
-    support = [supports[label] for label in CLASSES]
+    records, membership = check_split(manifest, split)
+    supports = check_development_support(manifest, records)
+    require(clean["training_class_counts"] == supports["train"], "Wrong training class counts")
+    support = [supports["validation"][label] for label in CLASSES]
     require(sum(support) == noisy["validation_beats"], "Wrong validation count")
     require(len(membership["validation"]) == noisy["validation_patients"], "Wrong validation patient count")
 
@@ -95,7 +133,7 @@ def verify():
         f1[name] = metrics["macro_f1"]
 
     levels, seeds = noisy["snr_db"], noisy["seeds"]
-    require(len(set(levels)) == len(levels) and len(set(seeds)) == len(seeds), "Duplicate conditions")
+    require(tuple(levels) == SNR_DB and tuple(seeds) == NOISE_SEEDS, "Wrong frozen noise conditions")
     scores = {}
     for trial in noisy["trials"]:
         key = trial["model"], trial["snr_db"], trial["seed"]

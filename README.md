@@ -82,4 +82,4 @@ See the [Phase 1 completion record](docs/phase1-completion.md) for verified work
 
 ## Verify the Phase 1 evidence
 
-Run `python verify_phase1_evidence.py` from the repository root to recompute the saved clean metrics and all 60 paired synthetic-noise trials. See the [comparison and reproduction commands](docs/development-comparison.md) and the [synopsis alignment](docs/phase1-alignment-review.md).
+Run `python verify_phase1_evidence.py` from the repository root to check the frozen cohort and development class support against the annotation audit, and recompute the metrics from the saved clean and 60 paired synthetic-noise confusion matrices. See the [comparison and reproduction commands](docs/development-comparison.md) and the [synopsis alignment](docs/phase1-alignment-review.md).
