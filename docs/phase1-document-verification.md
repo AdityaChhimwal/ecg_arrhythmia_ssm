@@ -19,7 +19,7 @@ This record covers the supplied college report template and formatting guideline
 
 The latest appendix and added review slide use the matched three-epoch CPU validation comparison and the 60 paired synthetic-noise results. The authorized base input is the original `ECG_Phase1_Dress_Rehearsal.zip` with SHA-256 `2b2b1cd437cbcf28d9a51f32bff5a9afbe1ee7652a702496afa8bbfcea4e17bca`. Keep the archive and generated academic copies outside Git.
 
-From a Windows checkout of this recovery branch, run:
+From a Windows checkout of the published revision, run:
 
 ```powershell
 $rehearsal = Join-Path $env:USERPROFILE 'Downloads\ECG_Phase1_Dress_Rehearsal.zip'
@@ -31,4 +31,4 @@ py -3.12 tools/build_supervisor_review.py --source . --rehearsal $rehearsal --re
 Get-FileHash -Algorithm SHA256 -LiteralPath $output
 ```
 
-Use `--synopsis <path>` to include the approved 21-page synopsis. The builder records the source revision, verifies the manifest and writes a new private ZIP. Generate a new filename when an older review copy already exists. The review appendix updates the interpretation of the earlier CNN-only pages. Supervisor sign-off, signatures, binding and timed rehearsal still require confirmation.
+Use `--synopsis <path>` to include the approved 21-page synopsis. The builder reads the source and technical evidence directly from the specified Git revision. Local working-tree edits and untracked files are excluded. It verifies the manifest and writes a new private ZIP. Generate a new filename when an older review copy already exists. The review appendix updates the interpretation of the earlier CNN-only pages. Supervisor sign-off, signatures, binding and timed rehearsal still require confirmation.

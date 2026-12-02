@@ -1,9 +1,5 @@
 # State Space Model and ECG Based Arrhythmia Classification
 
-Dipesh Mehra • Aditya Chhimwal • Harshit
-Department of Computer Science and Engineering
-Graphic Era Deemed to be University, Dehradun, India
-
 **Abstract**—Electrocardiogram heartbeat classification studies differ in lead selection, label handling, and patient partitioning. These differences complicate assessment of model performance and computational cost. We study the classification of annotated heartbeats into five groups using two named leads from the MIT-BIH Arrhythmia Database. The proposed evaluation compares convolutional, selective state space, and attention models with a hybrid convolutional and selective state space model. The models share input windows and patient-disjoint partitions. The comparison will measure macro-averaged F1, the performance of individual classes, sensitivity to controlled signal noise, and computational cost.
 
 **Keywords**—electrocardiogram, heartbeat classification, patient-disjoint evaluation, convolutional neural network, selective state space model

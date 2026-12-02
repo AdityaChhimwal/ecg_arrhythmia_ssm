@@ -15,8 +15,9 @@ This record tracks Phase 1 readiness for the panel. Mark **COMPLETE** once every
 | Paper formatting and citation sign-off | Pending | Add approved email addresses or ORCIDs to the template author blocks. Verify the closest IEEE paper's byline and full protocol where accessible, or record supervisor acceptance of the explicitly abstract-based treatment in the Phase 1 draft. |
 | Required signed hard copy | Pending | Record supervisor signature and confirm the proofed report is printed and spiral-bound for the panel. |
 | Timed team rehearsal | Pending | All three presenters confirm the actual elapsed time, handoffs, that slide 6 ran or had a readable backup, and that any material answer gaps were corrected. |
+| Public main tree reviewed for private material | Verified on 2 December 2026 | Reviewed tracked paths and text, the literature workbook, and package staging. Public manuscript sources omit submission author blocks. Keep signed copies and private notes outside Git. |
 | Frozen panel package | Pending | Record the final revision and confirm the submitted files reflect the signed-off corrections. |
 
 ## Team rehearsal record
 
-Record the date, full-run elapsed time and speaker order in the next project update. Record the result of the live demo and any correction after the Q&A drill. Link the frozen files and final commit once approved. The 7:40 timing in the guide is the rehearsal budget.
+Record the date, full-run elapsed time and speaker order in the next project update. Record whether the live demo ran and whether Q&A corrections were resolved. Record the final commit and public technical evidence once approved. Keep private rehearsal notes and submission files in the team copy. The 7:40 timing in the guide is the rehearsal budget.

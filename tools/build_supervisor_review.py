@@ -9,6 +9,7 @@ from pathlib import Path
 import json
 import os
 import re
+from subprocess import check_output
 import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -38,18 +39,47 @@ def parse_args():
     return parser.parse_args()
 
 
+def source_archive(checkout, revision):
+    """Read only regular, published source files from the named Git revision."""
+    git = ["git", "--literal-pathspecs", "-C", str(checkout)]
+    commit = f"{revision}^{{commit}}"
+    entries = check_output([*git, "ls-tree", "-r", "--full-tree", "-z", commit])
+    extensions = {"docs": {".md", ".csv"}, "tests": {".py"}, "evidence": {".json", ".csv", ".png"}}
+    paths = []
+    for entry in entries.split(b"\0")[:-1]:
+        metadata, _, filename = entry.partition(b"\t")
+        if metadata.split()[0] not in {b"100644", b"100755"}:
+            continue
+        path = Path(os.fsdecode(filename))
+        if any(part.startswith(".") for part in path.parts):
+            continue
+        if len(path.parts) == 1:
+            permitted = (path.suffix == ".py" or path.name in {"README.md", "PROGRESS.md"}
+                         or path.match("requirements*.txt"))
+        else:
+            permitted = path.suffix.lower() in extensions.get(path.parts[0], set())
+        if permitted:
+            paths.append(path.as_posix())
+    if not paths:
+        raise ValueError("The specified Git revision contains no Phase 1 source files")
+    return check_output([*git, "archive", "--format=zip", commit, "--", *paths])
+
+
 def main():
     args = parse_args()
     workspace = tempfile.TemporaryDirectory(prefix="ecg_supervisor_")
     root = Path(workspace.name)
-    source = args.source.resolve(strict=True)
+    commit = args.revision.lower()
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("Revision must be a full Git commit SHA")
+    pack = source_archive(args.source.resolve(strict=True), commit)
+    source = root / "git_source"
+    with ZipFile(BytesIO(pack)) as archive:
+        archive.extractall(source)
     evidence = source / "evidence" / "model-comparison"
     reference = evidence / "validation.json"
     clean = json.loads(reference.read_text(encoding="utf-8"))
     noise = json.loads((evidence / "noise_validation.json").read_text(encoding="utf-8"))
-    commit = args.revision.lower()
-    if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise ValueError("Revision must be a full Git commit SHA")
     if len(noise["trials"]) != 60 or noise["reference_sha256"] != sha256(reference.read_bytes()).hexdigest():
         raise ValueError("The source needs the verified clean benchmark and 60 paired results")
     names = dict(cnn="CNN", mamba="Mamba-style SSM", transformer="Transformer", cnn_mamba="CNN–Mamba-style SSM")
@@ -269,20 +299,7 @@ def main():
       "The panel is scheduled for 11 December 2026 from 9:00 a.m. IST. "
       "Supervisor approval, signatures, binding and team rehearsal remain pending.\n"
     ).encode())
-    pack = BytesIO()
-    with ZipFile(pack,"w",ZIP_DEFLATED) as code:
-        for item in sorted(source.rglob("*")):
-            path = item.relative_to(source)
-            if not item.is_file() or item.is_symlink() or any(part.startswith(".") for part in path.parts):
-                continue
-            if len(path.parts) == 1:
-                permitted = item.suffix == ".py" or item.name in {"README.md", "PROGRESS.md"} or item.name.startswith("requirements")
-            else:
-                extensions = {"docs": {".md", ".csv"}, "tests": {".py"}, "evidence": {".json", ".csv", ".png"}}
-                permitted = item.suffix.lower() in extensions.get(path.parts[0], set())
-            if permitted:
-                code.write(item, path.as_posix())
-    write("Source/ECG_Phase1_Source.zip",pack.getvalue())
+    write("Source/ECG_Phase1_Source.zip", pack)
     write("Source/VERIFIED_COMMIT.txt",(commit+"\nhttps://github.com/AdityaChhimwal/ecg_arrhythmia_ssm\n").encode())
     if args.synopsis:
         synopsis = args.synopsis.resolve(strict=True)
