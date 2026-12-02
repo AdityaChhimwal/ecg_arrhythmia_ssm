@@ -32,7 +32,16 @@ The sweep uses the same 14,449 beats from six validation patients. It adds synth
 | Transformer | 0.3061 | 0.2287 | -0.0774 |
 | CNN–Mamba-style SSM | 0.3061 | 0.0308 | -0.2754 |
 
-See [the full sweep](../evidence/model-comparison/noise_validation.json) for all SNRs and trials. A little synthetic noise can shift the class balance of predictions. Small changes in these one-training-seed results do not warrant a robustness ranking. Recorded artifacts, training augmentation, capacity controls and held-out scoring remain Phase 2 experiments.
+At 0 dB, the confusion matrices show where the architectures diverge. Each row averages the same three noise draws. Validation supports for N, S, V, F and Q are 13,137, 291, 989, 26 and 6 beats, respectively.
+
+| Architecture | N recall | S recall | V recall | F recall | Q recall | Beats predicted as S |
+|---|---:|---:|---:|---:|---:|---:|
+| CNN | 82.61% | 1.72% | 85.78% | 0.00% | 0.00% | 0.79% |
+| Mamba-style SSM | 41.85% | 51.32% | 10.85% | 6.41% | 0.00% | 49.30% |
+| Transformer | 82.85% | 7.56% | 19.55% | 5.13% | 5.56% | 6.55% |
+| CNN–Mamba-style SSM | 4.01% | 97.02% | 1.92% | 0.00% | 0.00% | 94.96% |
+
+At 0 dB, the hybrid predicts S for 94.96% of beats and recovers 97.02% of the true S beats. Mean S precision is 2.06%. At −6 dB it predicts S for all 14,449 beats in each draw. The CNN retains 85.78% V recall at 0 dB, above its clean V recall of 78.26%, while its macro-F1 falls from 0.3197 to 0.2667. These are descriptive results from one training seed and six validation patients. The F and Q recalls have especially small denominators. Recorded artifacts, training augmentation, capacity controls and held-out scoring remain Phase 2 experiments. [Trial confusion matrices](../evidence/model-comparison/noise_validation.json) · [Clean confusion matrices](../evidence/model-comparison/validation.json)
 
 ```powershell
 python compare_models.py

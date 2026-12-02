@@ -10,7 +10,7 @@ Use Python 3.12 in the repository root. The commands below are for Windows Power
 py -3.12 -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 .\.venv\Scripts\python demo.py
-.\.venv\Scripts\python -m unittest discover -s tests -v
+.\.venv\Scripts\python -m unittest discover -s tests -p test_demo.py -v
 ```
 
 On macOS or Linux, create the environment with `python3.12 -m venv .venv` and substitute `.venv/bin/python` for the Windows interpreter. The first run downloads 65 KB from the version-pinned WFDB source distribution. Each subsequent run checks the cached data against SHA-256. For offline use, copy the same three 100s files into `data/demo/` first.
@@ -21,7 +21,7 @@ The [published demonstration trace](evidence/beat.png) and its [machine-readable
 
 - `demo.py` reads the pinned two-channel WFDB 212 example, checks both signal checksums, decodes the annotations present in this fixture and slices a half-open window.
 - `plot_beat.py` plots calibrated raw values from both channels on a common scale. The training pipeline applies its documented filtering and normalization to the development cohort.
-- `tests/` covers annotation parsing, crops, channel order, patient grouping, filtering and scoring. Install `requirements-preprocess.txt` for the complete suite.
+- `tests/` covers annotation parsing, crops, channel order, patient grouping, filtering and scoring. Install `requirements-cnn.txt` for the complete suite.
 - `evidence/` holds the small reference output. Raw datasets and run directories are excluded from Git.
 
 ## Evidence and decisions
@@ -43,7 +43,7 @@ The download is about 94 MB. The audit decodes the waveforms and reads all refer
 .\.venv\Scripts\python split_mitbih.py
 .\.venv\Scripts\python preprocess_mitbih.py
 .\.venv\Scripts\python majority_baseline.py
-.\.venv\Scripts\python -m unittest discover -s tests -v
+.\.venv\Scripts\python -m unittest discover -s tests -p test_pipeline.py -v
 ```
 
 The split script reads the versioned Day 2 audit CSVs. The preprocessing command reads the downloaded corpus. The [Day 3 evidence](docs/day3-pipeline.md) links the frozen record assignment, support by annotation symbol, and the validation confusion matrix.
