@@ -32,6 +32,18 @@ The sweep uses the same 14,449 beats from six validation patients. It adds synth
 | Transformer | 0.3061 | 0.2287 | -0.0774 |
 | CNN–Mamba-style SSM | 0.3061 | 0.0308 | -0.2754 |
 
+The CNN had the highest macro-F1 in each of the 15 level-and-seed pairs. The same runner-up appeared in all three draws at each level. The margins below subtract the runner-up's score from the CNN's score on the identical draw.
+
+| SNR | Runner-up | CNN margin across three draws |
+|---|---|---:|
+| +24 dB | CNN–Mamba-style SSM | 0.0093–0.0106 |
+| +12 dB | CNN–Mamba-style SSM | 0.0045–0.0077 |
+| +6 dB | Transformer | 0.0340–0.0374 |
+| 0 dB | Transformer | 0.0366–0.0390 |
+| −6 dB | Transformer | 0.0157–0.0211 |
+
+The ranges describe the observed noise draws on the same validation patients and trained checkpoints.
+
 At 0 dB, the confusion matrices show where the architectures diverge. Each row averages the same three noise draws. Validation supports for N, S, V, F and Q are 13,137, 291, 989, 26 and 6 beats, respectively.
 
 | Architecture | N recall | S recall | V recall | F recall | Q recall | Beats predicted as S |
