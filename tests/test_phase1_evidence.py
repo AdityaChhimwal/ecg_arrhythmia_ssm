@@ -40,6 +40,23 @@ class Phase1EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Audit hash mismatch"):
             evidence.verify()
 
+    def test_reproduction_uses_trial_keys_and_ignores_serialization_details(self):
+        run_dir = self.root.parent / "rerun"
+        copytree(self.root / "model-comparison", run_dir)
+        path = run_dir / "noise_validation.json"
+        run = json.loads(path.read_text(encoding="utf-8"))
+        run["trials"].reverse()
+        run["checkpoint_sha256"]["cnn"] = "different serialization"
+        path.write_text(json.dumps(run), encoding="utf-8")
+        evidence.verify(run_dir)
+
+        row = run["trials"][0]["confusion"][0]
+        row[0] += 1
+        row[1] -= 1
+        path.write_text(json.dumps(run), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Noise rerun matrix differs"):
+            evidence.verify(run_dir)
+
 
 if __name__ == "__main__":
     unittest.main()

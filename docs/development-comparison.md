@@ -46,7 +46,7 @@ At 0 dB, the hybrid predicts S for 94.96% of beats and recovers 97.02% of the tr
 ```powershell
 python compare_models.py
 python evaluate_noise.py
-python verify_phase1_evidence.py
+python verify_phase1_evidence.py --compare-run outputs/model-comparison
 ```
 
-The first command writes the four checked weights under `outputs/model-comparison/`. The second command checks their clean scores against the versioned reference before generating noise evidence. The last command independently audits the versioned tables without training, network access or ECG inputs.
+The first command writes the four checked weights under `outputs/model-comparison/`. The second command checks their clean confusion matrices against the versioned reference before generating noise evidence. The last command audits the published results and compares the rerun's selected epochs, four clean matrices and 60 noise matrices under the saved protocol. It skips machine timing and serialized checkpoint hashes in the comparison. Omit `--compare-run` to audit just the versioned evidence from a fresh clone.
