@@ -40,14 +40,17 @@ The audit retained 40 recordings from 39 patients. The frozen groups contain 27 
 
 ## Reproduce the development pipeline
 
-After installing the CPU requirements above, run the commands below from the project root. The first command downloads the MIT-BIH corpus. The preprocessing and training commands operate on development patients.
+After installing the CPU requirements above, run the commands below from the project root. The audit covers the full MIT-BIH corpus. Preprocessing, training and scoring use only the training and validation patients in the frozen manifest. The regenerated audit and split go to `outputs/`, where you can check them against the versioned evidence.
 
 ```powershell
 .\.venv\Scripts\python.exe download_mitbih.py
 .\.venv\Scripts\python.exe audit_mitbih.py
-.\.venv\Scripts\python.exe split_mitbih.py
+.\.venv\Scripts\python.exe split_mitbih.py --audit outputs/audit --out outputs/split
+$frozen = (Get-FileHash evidence/split/mitbih_v1.csv).Hash
+$rebuilt = (Get-FileHash outputs/split/mitbih_v1.csv).Hash
+if ($frozen -ne $rebuilt) { throw 'Regenerated split differs from the frozen manifest' }
 .\.venv\Scripts\python.exe preprocess_mitbih.py
-.\.venv\Scripts\python.exe majority_baseline.py
+.\.venv\Scripts\python.exe majority_baseline.py --out outputs/majority
 .\.venv\Scripts\python.exe train_cnn.py --epochs 5
 .\.venv\Scripts\python.exe audit_validation_errors.py
 .\.venv\Scripts\python.exe compare_models.py
