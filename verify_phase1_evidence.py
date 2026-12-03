@@ -100,24 +100,23 @@ def check_development_support(manifest, records):
 
 def check_reproduction(run_dir, clean, noisy):
     candidate_clean = json.loads((run_dir / "validation.json").read_text(encoding="utf-8"))
-    candidate_noisy = json.loads((run_dir / "noise_validation.json").read_text(encoding="utf-8"))
     common_fields = ("scope", "manifest_sha256", "classes", "torch", "threads", "batch_size")
     clean_fields = (*common_fields, "seed", "epochs", "optimizer", "selection", "training_class_counts",
                     "training_weights")
-    noise_fields = (*common_fields, "reference_sha256", "validation_beats", "validation_patients", "noise",
-                    "snr_domain", "shared_draws", "snr_db", "seeds", "numpy")
-    for name, candidate, reference, fields in (
-        ("Clean", candidate_clean, clean, clean_fields),
-        ("Noise", candidate_noisy, noisy, noise_fields),
-    ):
-        for field in fields:
-            require(candidate.get(field) == reference[field], f"{name} rerun differs in {field}")
+    for field in clean_fields:
+        require(candidate_clean.get(field) == clean[field], f"Clean rerun differs in {field}")
 
     models = candidate_clean["models"]
     require(models.keys() == clean["models"].keys(), "Clean rerun has different models")
     for name, reference in clean["models"].items():
         require(models[name]["epoch"] == reference["epoch"], f"Clean rerun selected a different epoch for {name}")
         require(models[name]["confusion"] == reference["confusion"], f"Clean rerun matrix differs for {name}")
+
+    candidate_noisy = json.loads((run_dir / "noise_validation.json").read_text(encoding="utf-8"))
+    noise_fields = (*common_fields, "reference_sha256", "validation_beats", "validation_patients", "noise",
+                    "snr_domain", "shared_draws", "snr_db", "seeds", "numpy")
+    for field in noise_fields:
+        require(candidate_noisy.get(field) == noisy[field], f"Noise rerun differs in {field}")
 
     candidate_trials = {}
     for trial in candidate_noisy["trials"]:

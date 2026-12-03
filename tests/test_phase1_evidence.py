@@ -57,6 +57,15 @@ class Phase1EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Noise rerun matrix differs"):
             evidence.verify(run_dir)
 
+    def test_reports_clean_mismatch_before_requiring_noise_results(self):
+        run_dir = self.root.parent / "rerun"
+        run_dir.mkdir()
+        run = evidence.read_json("model-comparison/validation.json")
+        run["models"]["cnn"]["confusion"][0][0] -= 1
+        (run_dir / "validation.json").write_text(json.dumps(run), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Clean rerun matrix differs for cnn"):
+            evidence.verify(run_dir)
+
 
 if __name__ == "__main__":
     unittest.main()
