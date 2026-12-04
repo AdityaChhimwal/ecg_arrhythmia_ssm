@@ -74,4 +74,27 @@ On 3 December 2026, a rerun on Linux x86-64 with Python 3.12.16, PyTorch 2.9.1 C
 | Transformer | 1 | 0.3061 | 0.3061 | 3 |
 | CNN–Mamba-style SSM | 2 | 0.3061 | 0.3073 | 10 |
 
-The clean-matrix guard stopped the noise sweep before its first trial. The cause of the matrix differences remains open. The paired results above remain tied to the published clean reference. All reported scores use the development validation fold.
+The clean-matrix guard stopped that attempt before its first noise trial. The cause of the matrix differences remains open. The Windows paired results above remain tied to the original clean reference.
+
+### Linux paired-noise follow-up
+
+On 4 December 2026, a fresh Linux CPU run reproduced the clean scores in the table above. It used the same software versions, seed, batch size and thread count, with all 99 source files for the 33 development recordings verified against the MIT-BIH checksums. The noise sweep checked all four checkpoints against the new Linux clean matrices before evaluating the same five SNR levels and three paired seeds on the 14,449 validation beats. [Linux clean results](../evidence/model-comparison/linux-cpu/validation.json) · [Linux noise trials](../evidence/model-comparison/linux-cpu/noise_validation.json)
+
+| Architecture | Clean macro-F1 | +24 dB | +12 dB | +6 dB | 0 dB | −6 dB |
+|---|---:|---:|---:|---:|---:|---:|
+| CNN | 0.3127 | 0.3133 | 0.3144 | 0.3064 | 0.2671 | 0.1919 |
+| Mamba-style SSM | 0.3077 | 0.3085 | 0.2985 | 0.2376 | 0.1605 | 0.1115 |
+| Transformer | 0.3061 | 0.3049 | 0.2942 | 0.2726 | 0.2288 | 0.1727 |
+| CNN–Mamba-style SSM | 0.3073 | 0.3099 | 0.3073 | 0.2488 | 0.0287 | 0.0079 |
+
+The CNN led in all 15 paired conditions in both runs. The hybrid predicted S for all 14,449 beats in each −6 dB draw in both runs. Runner-up ordering differed in one +24 dB draw, where Linux ranked the standalone SSM second and Windows ranked the hybrid second. These are two environments using one training seed and the same six validation patients.
+
+With the development cache prepared, repeat the follow-up under a distinct output directory and audit it against its own clean reference.
+
+```sh
+python compare_models.py --output outputs/linux-cpu/validation.json
+python evaluate_noise.py --reference outputs/linux-cpu/validation.json --checkpoints outputs/linux-cpu --output outputs/linux-cpu/noise_validation.json
+python verify_phase1_evidence.py --audit-run outputs/linux-cpu
+```
+
+From a fresh clone, `python verify_phase1_evidence.py --audit-run evidence/model-comparison/linux-cpu` checks the saved follow-up without downloads or model inference.
