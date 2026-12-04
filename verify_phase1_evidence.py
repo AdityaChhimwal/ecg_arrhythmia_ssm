@@ -130,14 +130,16 @@ def check_reproduction(run_dir, clean, noisy):
         require(candidate_trials[key] == matrix, f"Noise rerun matrix differs for {key}")
 
 
-def verify(run_dir=None):
+def verify(run_dir=None, *, audit_dir=None):
     manifest = read_csv("split/mitbih_v1.csv")
     split = read_json("split/protocol.json")
-    clean = read_json("model-comparison/validation.json")
-    noisy = read_json("model-comparison/noise_validation.json")
+    comparison = audit_dir if audit_dir is not None else EVIDENCE / "model-comparison"
+    clean_bytes = (comparison / "validation.json").read_bytes()
+    clean = json.loads(clean_bytes)
+    noisy = json.loads((comparison / "noise_validation.json").read_text(encoding="utf-8"))
     manifest_sha = digest("split/mitbih_v1.csv")
     require(all(x["manifest_sha256"] == manifest_sha for x in (split, clean, noisy)), "Manifest hash mismatch")
-    clean_sha = digest("model-comparison/validation.json")
+    clean_sha = sha256(clean_bytes).hexdigest()
     require(noisy["reference_sha256"] == clean_sha, "Noise evidence references a different clean run")
     require(clean["scope"] == noisy["scope"] == "development validation only", "Invalid result scope")
     require(tuple(clean["classes"]) == tuple(noisy["classes"]) == CLASSES, "Class order mismatch")
@@ -192,7 +194,10 @@ def verify(run_dir=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--compare-run", type=Path, metavar="DIR",
-                        help="Compare the regenerated validation.json and noise_validation.json in DIR")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compare-run", type=Path, metavar="DIR",
+                      help="Compare the regenerated validation.json and noise_validation.json in DIR")
+    mode.add_argument("--audit-run", type=Path, metavar="DIR",
+                      help="Audit a separate development run against the frozen split and its own clean reference")
     args = parser.parse_args()
-    verify(args.compare_run)
+    verify(args.compare_run, audit_dir=args.audit_run)

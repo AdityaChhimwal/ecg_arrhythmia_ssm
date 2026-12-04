@@ -1,3 +1,4 @@
+from hashlib import sha256
 import json
 from pathlib import Path
 from shutil import copytree
@@ -65,6 +66,22 @@ class Phase1EvidenceTests(unittest.TestCase):
         (run_dir / "validation.json").write_text(json.dumps(run), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Clean rerun matrix differs for cnn"):
             evidence.verify(run_dir)
+
+    def test_independent_audit_requires_the_hash_of_its_own_clean_run(self):
+        run_dir = self.root.parent / "rerun"
+        copytree(self.root / "model-comparison", run_dir)
+        clean_path = run_dir / "validation.json"
+        clean = json.loads(clean_path.read_text(encoding="utf-8"))
+        clean["platform"] = "different CPU environment"
+        clean_path.write_text(json.dumps(clean), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Noise evidence references a different clean run"):
+            evidence.verify(audit_dir=run_dir)
+
+        noise_path = run_dir / "noise_validation.json"
+        noisy = json.loads(noise_path.read_text(encoding="utf-8"))
+        noisy["reference_sha256"] = sha256(clean_path.read_bytes()).hexdigest()
+        noise_path.write_text(json.dumps(noisy), encoding="utf-8")
+        evidence.verify(audit_dir=run_dir)
 
 
 if __name__ == "__main__":
