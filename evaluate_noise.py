@@ -2,6 +2,7 @@
 
 import argparse
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 
@@ -78,12 +79,15 @@ def evaluate_paired_noise(models, waves, labels, clean, batch_size):
 def run(args):
     if min(args.batch_size, args.threads) < 1:
         raise ValueError("Batch size and thread count must be positive")
+    if args.reference.resolve() == args.output.resolve():
+        raise ValueError("Noise output must use a different path from the clean reference")
     torch.set_num_threads(args.threads)
     torch.use_deterministic_algorithms(True)
     manifest = read_rows(args.manifest)
     check_manifest(manifest)
     manifest_sha = digest(args.manifest)
-    reference = load_json(args.reference)
+    reference_bytes = args.reference.read_bytes()
+    reference = json.loads(reference_bytes)
     for source in (load_json(args.cache / "protocol.json"), reference):
         if source["manifest_sha256"] != manifest_sha or source["classes"] != list(CLASSES):
             raise ValueError("The cache and reference must agree with the frozen manifest and class order")
@@ -91,14 +95,14 @@ def run(args):
     waves, labels = load_development_fold(args.cache, manifest, "validation")
     models, clean, checkpoint_hashes = {}, {}, {}
     for name in ARCHITECTURES:
-        checkpoint = args.checkpoints / f"{name}.pt"
+        checkpoint_bytes = (args.checkpoints / f"{name}.pt").read_bytes()
         model = build_model(name)
-        model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
+        model.load_state_dict(torch.load(BytesIO(checkpoint_bytes), map_location="cpu", weights_only=True))
         model.eval()
         matrix = validate(model, waves, labels, args.batch_size)
         np.testing.assert_array_equal(matrix, reference["models"][name]["confusion"], err_msg=name)
         models[name], clean[name] = model, matrix
-        checkpoint_hashes[name] = digest(checkpoint)
+        checkpoint_hashes[name] = sha256(checkpoint_bytes).hexdigest()
 
     trials = evaluate_paired_noise(models, waves, labels, clean, args.batch_size)
     summaries = []
@@ -112,7 +116,7 @@ def run(args):
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_json(args.output, {
         "scope": "development validation only",
-        "reference_sha256": digest(args.reference),
+        "reference_sha256": sha256(reference_bytes).hexdigest(),
         "manifest_sha256": manifest_sha,
         "classes": list(CLASSES),
         "validation_beats": len(labels),
