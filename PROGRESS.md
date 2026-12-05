@@ -16,7 +16,7 @@
 
 The [four-model comparison](docs/development-comparison.md) evaluated the CNN, standalone selective SSM, Transformer and CNN–SSM hybrid on the same development patients. It used training-derived class weights and a common three-epoch budget. Each saved model reproduced its selected confusion matrix. The existing report baseline uses a separate five-epoch CNN run. The noise analysis traces the hybrid’s macro-F1 drop to a shift toward S predictions at 0 dB, with all 14,449 beats predicted as S at −6 dB.
 
-The [Linux follow-up](docs/development-comparison.md#linux-paired-noise-follow-up) adds 60 paired trials tied to the Linux clean reference. The CNN led all 15 level-and-seed combinations in both runs, and the hybrid predicted S for every beat in every −6 dB draw.
+At training seed `20261127`, the [Linux follow-up](docs/development-comparison.md#linux-paired-noise-follow-up) and the Windows benchmark both put the CNN first in all 15 noise conditions. The [second Linux seed](docs/development-comparison.md#training-seed-sensitivity-on-linux) put the Transformer first in 11 of 15. The hybrid collapsed to one class in every −6 dB draw under both seeds, switching from S to N with the second seed.
 
 ## Scope and open work
 

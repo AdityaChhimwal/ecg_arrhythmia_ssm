@@ -98,3 +98,26 @@ python verify_phase1_evidence.py --audit-run outputs/linux-cpu
 ```
 
 From a fresh clone, `python verify_phase1_evidence.py --audit-run evidence/model-comparison/linux-cpu` checks the saved follow-up without downloads or model inference.
+
+### Training-seed sensitivity on Linux
+
+On 5 December 2026, a second Linux CPU run used training seed `20261128` for model initialization and minibatch order. The comparison kept the frozen development split, software versions, optimizer, class weights, three-epoch budget, checkpoint selection rule and all 15 paired noise conditions from the Linux run with seed `20261127`. Source checksums matched for all 99 files from the 33 development recordings. The stored clean and noise results identify the same four checkpoint hashes. [Second-seed clean results](../evidence/model-comparison/linux-cpu-seed-20261128/validation.json) · [Second-seed noise trials](../evidence/model-comparison/linux-cpu-seed-20261128/noise_validation.json)
+
+| Architecture | Clean macro-F1 | +24 dB | +12 dB | +6 dB | 0 dB | −6 dB |
+|---|---:|---:|---:|---:|---:|---:|
+| CNN | 0.2861 | 0.2851 | 0.2833 | 0.2772 | 0.2562 | 0.2065 |
+| Mamba-style SSM | 0.3076 | 0.3075 | 0.2899 | 0.2448 | 0.2010 | 0.1924 |
+| Transformer | 0.3224 | 0.3201 | 0.3097 | 0.2933 | 0.2342 | 0.2075 |
+| CNN–Mamba-style SSM | 0.2776 | 0.2842 | 0.2845 | 0.1912 | 0.1904 | 0.1905 |
+
+With the second seed, the Transformer led on clean validation and in 11 of 15 noise trials. The CNN led the three 0 dB draws and one −6 dB draw. At −6 dB, the hybrid collapsed to a single class in every draw under both seeds. It predicted S for all 14,449 beats with seed `20261127` and N for all 14,449 beats with seed `20261128`, which matched the always-N baseline. These observations cover two seeds on the same six validation patients.
+
+Run the second seed with a prepared development cache, keeping its reference and checkpoint files together.
+
+```sh
+python compare_models.py --seed 20261128 --output outputs/seed-20261128/validation.json
+python evaluate_noise.py --reference outputs/seed-20261128/validation.json --checkpoints outputs/seed-20261128 --output outputs/seed-20261128/noise_validation.json
+python verify_phase1_evidence.py --audit-run outputs/seed-20261128
+```
+
+The committed results can be checked offline with `python verify_phase1_evidence.py --audit-run evidence/model-comparison/linux-cpu-seed-20261128`.

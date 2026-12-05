@@ -38,6 +38,8 @@ The audit retained 40 recordings from 39 patients. The frozen groups contain 27 
 
 ¹ Mean across three paired synthetic-noise draws. Times are batch-one FP32 forward passes on the recorded CPU implementation. The CNN led on clean macro-F1 and median inference time. The hybrid predicted S for every validation beat at −6 dB. The separate five-epoch pilot scored 0.3322 versus 0.1905 for always predicting N. The six reserved patients have no reported performance scores. [Clean results, class metrics and noise analysis](docs/development-comparison.md)
 
+The table uses training seed `20261127`. A second Linux seed changed the clean and noise rankings. The Transformer led 11 of 15 noise trials, and the hybrid predicted N for every beat at −6 dB. [Training-seed sensitivity](docs/development-comparison.md#training-seed-sensitivity-on-linux)
+
 ## Reproduce the development pipeline
 
 After installing the CPU requirements above, run the commands below from the project root. The audit covers the full MIT-BIH corpus. Preprocessing, training and scoring use only the training and validation patients in the frozen manifest. The regenerated audit and split go to `outputs/`, where you can check them against the versioned evidence.
