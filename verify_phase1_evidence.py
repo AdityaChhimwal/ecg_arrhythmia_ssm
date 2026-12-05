@@ -154,6 +154,9 @@ def verify(run_dir=None, *, audit_dir=None):
 
     f1 = {}
     for name, model in clean["models"].items():
+        if "checkpoint_sha256" in model:
+            require(model["checkpoint_sha256"] == noisy["checkpoint_sha256"][name],
+                    f"{name}: clean and noise checkpoints differ")
         metrics, classes = score(model["confusion"], support)
         check_metrics(model["metrics"], metrics, name)
         require(tuple(model["metrics"]["averaged_classes"]) == CLASSES, "Wrong macro-F1 coverage")

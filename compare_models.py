@@ -2,6 +2,7 @@
 
 import argparse
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import platform
@@ -50,7 +51,8 @@ def fit(kind, training, validation, weights, args):
 
     checkpoint = args.output.parent / f"{kind}.pt"
     torch.save(state, checkpoint)
-    model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
+    checkpoint_bytes = checkpoint.read_bytes()
+    model.load_state_dict(torch.load(BytesIO(checkpoint_bytes), map_location="cpu", weights_only=True))
     np.testing.assert_array_equal(validate(model, x_val, y_val, args.batch_size), best["confusion"])
     timings = []
     with torch.inference_mode():
@@ -65,7 +67,8 @@ def fit(kind, training, validation, weights, args):
         **best,
         "history": history,
         "parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
-        "checkpoint_bytes": checkpoint.stat().st_size,
+        "checkpoint_bytes": len(checkpoint_bytes),
+        "checkpoint_sha256": sha256(checkpoint_bytes).hexdigest(),
         "median_ms": float(np.median(timings)),
         "p95_ms": float(np.percentile(timings, 95)),
     }

@@ -83,6 +83,19 @@ class Phase1EvidenceTests(unittest.TestCase):
         noise_path.write_text(json.dumps(noisy), encoding="utf-8")
         evidence.verify(audit_dir=run_dir)
 
+    def test_rejects_noise_from_different_weights_when_clean_hash_is_known(self):
+        run_dir = self.root / "model-comparison"
+        clean_path = run_dir / "validation.json"
+        clean = json.loads(clean_path.read_text(encoding="utf-8"))
+        clean["models"]["cnn"]["checkpoint_sha256"] = "0" * 64
+        clean_path.write_text(json.dumps(clean), encoding="utf-8")
+        noise_path = run_dir / "noise_validation.json"
+        noisy = json.loads(noise_path.read_text(encoding="utf-8"))
+        noisy["reference_sha256"] = sha256(clean_path.read_bytes()).hexdigest()
+        noise_path.write_text(json.dumps(noisy), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "cnn: clean and noise checkpoints differ"):
+            evidence.verify()
+
 
 if __name__ == "__main__":
     unittest.main()

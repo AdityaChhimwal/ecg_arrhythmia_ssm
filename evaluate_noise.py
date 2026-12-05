@@ -96,13 +96,17 @@ def run(args):
     models, clean, checkpoint_hashes = {}, {}, {}
     for name in ARCHITECTURES:
         checkpoint_bytes = (args.checkpoints / f"{name}.pt").read_bytes()
+        checkpoint_hash = sha256(checkpoint_bytes).hexdigest()
+        expected = reference["models"][name]
+        if "checkpoint_sha256" in expected and expected["checkpoint_sha256"] != checkpoint_hash:
+            raise ValueError(f"{name}: checkpoint hash differs from the clean reference")
         model = build_model(name)
         model.load_state_dict(torch.load(BytesIO(checkpoint_bytes), map_location="cpu", weights_only=True))
         model.eval()
         matrix = validate(model, waves, labels, args.batch_size)
-        np.testing.assert_array_equal(matrix, reference["models"][name]["confusion"], err_msg=name)
+        np.testing.assert_array_equal(matrix, expected["confusion"], err_msg=name)
         models[name], clean[name] = model, matrix
-        checkpoint_hashes[name] = sha256(checkpoint_bytes).hexdigest()
+        checkpoint_hashes[name] = checkpoint_hash
 
     trials = evaluate_paired_noise(models, waves, labels, clean, args.batch_size)
     summaries = []
