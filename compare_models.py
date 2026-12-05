@@ -21,11 +21,11 @@ ARCHITECTURES = ("cnn", "mamba", "transformer", "cnn_mamba")
 
 
 def fit(kind, training, validation, weights, args):
-    torch.manual_seed(SEED)
+    torch.manual_seed(args.seed)
     model = build_model(kind)
     x, y = training
     x_val, y_val = validation
-    order = torch.Generator().manual_seed(SEED)
+    order = torch.Generator().manual_seed(args.seed)
     loss_fn = nn.CrossEntropyLoss(weight=weights)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.001)
     history = []
@@ -79,6 +79,8 @@ def main():
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--seed", type=int, default=SEED,
+                        help="Seed shared by model initialization and minibatch order across architectures")
     args = parser.parse_args()
     if min(args.epochs, args.batch_size, args.threads) < 1:
         parser.error("epochs, batch size and threads must be positive")
@@ -103,7 +105,7 @@ def main():
     result = {
         "scope": "development validation only",
         "manifest_sha256": manifest_hash,
-        "seed": SEED,
+        "seed": args.seed,
         "backend": "PyTorch CPU, unfused selective scan",
         "platform": platform.platform(),
         "torch": torch.__version__,
