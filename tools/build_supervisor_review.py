@@ -45,6 +45,7 @@ def source_archive(checkout, revision):
     commit = f"{revision}^{{commit}}"
     entries = check_output([*git, "ls-tree", "-r", "--full-tree", "-z", commit])
     extensions = {"docs": {".md", ".csv"}, "tests": {".py"}, "evidence": {".json", ".csv", ".png"}}
+    private_directories = {"private", "review", "submission"}
     paths = []
     for entry in entries.split(b"\0")[:-1]:
         metadata, _, filename = entry.partition(b"\t")
@@ -52,6 +53,8 @@ def source_archive(checkout, revision):
             continue
         path = Path(os.fsdecode(filename))
         if any(part.startswith(".") for part in path.parts):
+            continue
+        if private_directories.intersection(part.casefold() for part in path.parts[:-1]):
             continue
         if len(path.parts) == 1:
             permitted = (path.suffix == ".py" or path.name in {"README.md", "PROGRESS.md"}
