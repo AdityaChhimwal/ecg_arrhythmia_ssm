@@ -113,6 +113,17 @@ On 5 December 2026, a second Linux CPU run used training seed `20261128` for mod
 
 With the second seed, the Transformer led on clean validation and in 11 of 15 noise trials. The CNN led the three 0 dB draws and one −6 dB draw. At −6 dB, the hybrid collapsed to a single class in every draw under both seeds. It predicted S for all 14,449 beats with seed `20261127` and N for all 14,449 beats with seed `20261128`, which matched the always-N baseline. These observations cover two seeds on the same six validation patients.
 
+At 0 dB, the CNN led all three draws under each seed. Its recall changed for both S and V. The table averages class recall across the same three draws for each seed, using 291 true S beats and 989 true V beats per draw.
+
+| Architecture | S recall, seed `20261127` | S recall, seed `20261128` | V recall, seed `20261127` | V recall, seed `20261128` |
+|---|---:|---:|---:|---:|
+| CNN | 1.37% | 8.48% | 84.33% | 62.96% |
+| Mamba-style SSM | 51.32% | 2.52% | 10.85% | 5.80% |
+| Transformer | 7.67% | 0.92% | 19.51% | 15.74% |
+| CNN–Mamba-style SSM | 97.37% | 0.00% | 2.06% | 0.00% |
+
+At the same noise level, the hybrid assigned an average of 95.73% of beats to S with the first seed. With the second seed, it assigned an average of 99.87% to N. The prediction mix explains why its S recall changed so sharply.
+
 Run the second seed with a prepared development cache, keeping its reference and checkpoint files together.
 
 ```sh
@@ -123,3 +134,5 @@ python verify_phase1_evidence.py --audit-run evidence/model-comparison/linux-cpu
 ```
 
 The committed results can be checked offline with `python verify_phase1_evidence.py --audit-run evidence/model-comparison/linux-cpu-seed-20261128`. Combining `--audit-run` with `--compare-run` checks the selected epochs and all clean and noise matrices against that archived run. A regenerated clean file can carry new timings and checkpoint digests. The noise output must identify the clean file it used and agree with the recorded checkpoint digests when available.
+
+On 6 December 2026, a fresh Linux CPU replay of seed `20261128` matched all four selected clean matrices and all 60 noise matrices in the archived run.
