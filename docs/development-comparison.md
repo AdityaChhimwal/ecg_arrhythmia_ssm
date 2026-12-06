@@ -95,6 +95,7 @@ With the development cache prepared, repeat the follow-up under a distinct outpu
 python compare_models.py --output outputs/linux-cpu/validation.json
 python evaluate_noise.py --reference outputs/linux-cpu/validation.json --checkpoints outputs/linux-cpu --output outputs/linux-cpu/noise_validation.json
 python verify_phase1_evidence.py --audit-run outputs/linux-cpu
+python verify_phase1_evidence.py --audit-run evidence/model-comparison/linux-cpu --compare-run outputs/linux-cpu
 ```
 
 From a fresh clone, `python verify_phase1_evidence.py --audit-run evidence/model-comparison/linux-cpu` checks the saved follow-up without downloads or model inference.
@@ -118,6 +119,7 @@ Run the second seed with a prepared development cache, keeping its reference and
 python compare_models.py --seed 20261128 --output outputs/seed-20261128/validation.json
 python evaluate_noise.py --reference outputs/seed-20261128/validation.json --checkpoints outputs/seed-20261128 --output outputs/seed-20261128/noise_validation.json
 python verify_phase1_evidence.py --audit-run outputs/seed-20261128
+python verify_phase1_evidence.py --audit-run evidence/model-comparison/linux-cpu-seed-20261128 --compare-run outputs/seed-20261128
 ```
 
-The committed results can be checked offline with `python verify_phase1_evidence.py --audit-run evidence/model-comparison/linux-cpu-seed-20261128`.
+The committed results can be checked offline with `python verify_phase1_evidence.py --audit-run evidence/model-comparison/linux-cpu-seed-20261128`. Combining `--audit-run` with `--compare-run` checks the selected epochs and all clean and noise matrices against that archived run. A regenerated clean file can carry new timings and checkpoint digests. The noise output must identify the clean file it used and agree with the recorded checkpoint digests when available.

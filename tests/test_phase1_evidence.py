@@ -67,6 +67,32 @@ class Phase1EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Clean rerun matrix differs for cnn"):
             evidence.verify(run_dir)
 
+    def test_replay_can_compare_against_an_alternate_run_with_a_new_clean_file(self):
+        archived = self.root / "model-comparison/linux-cpu-seed-20261128"
+        recreated = self.root.parent / "rerun"
+        copytree(archived, recreated)
+        clean_path = recreated / "validation.json"
+        clean = json.loads(clean_path.read_text(encoding="utf-8"))
+        clean["models"]["cnn"]["median_ms"] *= 2
+        clean["models"]["cnn"]["checkpoint_sha256"] = "0" * 64
+        clean_path.write_text(json.dumps(clean), encoding="utf-8")
+        noise_path = recreated / "noise_validation.json"
+        noise = json.loads(noise_path.read_text(encoding="utf-8"))
+        noise["reference_sha256"] = sha256(clean_path.read_bytes()).hexdigest()
+        noise["checkpoint_sha256"]["cnn"] = "0" * 64
+        noise_path.write_text(json.dumps(noise), encoding="utf-8")
+        evidence.verify(recreated, audit_dir=archived)
+
+        noise["checkpoint_sha256"]["cnn"] = "1" * 64
+        noise_path.write_text(json.dumps(noise), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "cnn: clean and noise checkpoints differ"):
+            evidence.verify(recreated, audit_dir=archived)
+
+        noise["reference_sha256"] = "2" * 64
+        noise_path.write_text(json.dumps(noise), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Noise rerun references neither clean result"):
+            evidence.verify(recreated, audit_dir=archived)
+
     def test_independent_audit_requires_the_hash_of_its_own_clean_run(self):
         run_dir = self.root.parent / "rerun"
         copytree(self.root / "model-comparison", run_dir)

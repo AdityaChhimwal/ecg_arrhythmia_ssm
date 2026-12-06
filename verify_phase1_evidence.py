@@ -98,8 +98,17 @@ def check_development_support(manifest, records):
     return by_fold
 
 
+def check_checkpoint_links(models, checkpoint_hashes):
+    require(models.keys() == checkpoint_hashes.keys(), "Missing model checkpoint hash")
+    for name, model in models.items():
+        if "checkpoint_sha256" in model:
+            require(model["checkpoint_sha256"] == checkpoint_hashes[name],
+                    f"{name}: clean and noise checkpoints differ")
+
+
 def check_reproduction(run_dir, clean, noisy):
-    candidate_clean = json.loads((run_dir / "validation.json").read_text(encoding="utf-8"))
+    candidate_clean_bytes = (run_dir / "validation.json").read_bytes()
+    candidate_clean = json.loads(candidate_clean_bytes)
     common_fields = ("scope", "manifest_sha256", "classes", "torch", "threads", "batch_size")
     clean_fields = (*common_fields, "seed", "epochs", "optimizer", "selection", "training_class_counts",
                     "training_weights")
@@ -113,10 +122,17 @@ def check_reproduction(run_dir, clean, noisy):
         require(models[name]["confusion"] == reference["confusion"], f"Clean rerun matrix differs for {name}")
 
     candidate_noisy = json.loads((run_dir / "noise_validation.json").read_text(encoding="utf-8"))
-    noise_fields = (*common_fields, "reference_sha256", "validation_beats", "validation_patients", "noise",
+    noise_fields = (*common_fields, "validation_beats", "validation_patients", "noise",
                     "snr_domain", "shared_draws", "snr_db", "seeds", "numpy")
     for field in noise_fields:
         require(candidate_noisy.get(field) == noisy[field], f"Noise rerun differs in {field}")
+    reference_sha = candidate_noisy["reference_sha256"]
+    published_sha = noisy["reference_sha256"]
+    require(reference_sha in (sha256(candidate_clean_bytes).hexdigest(), published_sha),
+            "Noise rerun references neither clean result")
+    check_checkpoint_links(models, candidate_noisy["checkpoint_sha256"])
+    if reference_sha == published_sha:
+        check_checkpoint_links(clean["models"], candidate_noisy["checkpoint_sha256"])
 
     candidate_trials = {}
     for trial in candidate_noisy["trials"]:
@@ -143,7 +159,8 @@ def verify(run_dir=None, *, audit_dir=None):
     require(noisy["reference_sha256"] == clean_sha, "Noise evidence references a different clean run")
     require(clean["scope"] == noisy["scope"] == "development validation only", "Invalid result scope")
     require(tuple(clean["classes"]) == tuple(noisy["classes"]) == CLASSES, "Class order mismatch")
-    require(set(clean["models"]) == set(noisy["checkpoint_sha256"]) == set(MODELS), "Missing model")
+    require(set(clean["models"]) == set(MODELS), "Missing model")
+    check_checkpoint_links(clean["models"], noisy["checkpoint_sha256"])
 
     records, membership = check_split(manifest, split)
     supports = check_development_support(manifest, records)
@@ -154,9 +171,6 @@ def verify(run_dir=None, *, audit_dir=None):
 
     f1 = {}
     for name, model in clean["models"].items():
-        if "checkpoint_sha256" in model:
-            require(model["checkpoint_sha256"] == noisy["checkpoint_sha256"][name],
-                    f"{name}: clean and noise checkpoints differ")
         metrics, classes = score(model["confusion"], support)
         check_metrics(model["metrics"], metrics, name)
         require(tuple(model["metrics"]["averaged_classes"]) == CLASSES, "Wrong macro-F1 coverage")
@@ -197,10 +211,9 @@ def verify(run_dir=None, *, audit_dir=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--compare-run", type=Path, metavar="DIR",
-                      help="Compare the regenerated validation.json and noise_validation.json in DIR")
-    mode.add_argument("--audit-run", type=Path, metavar="DIR",
-                      help="Audit a separate development run against the frozen split and its own clean reference")
+    parser.add_argument("--compare-run", type=Path, metavar="DIR",
+                        help="Compare the regenerated matrices in DIR with the audited run")
+    parser.add_argument("--audit-run", type=Path, metavar="DIR",
+                        help="Audit DIR against the frozen split and use it as the optional comparison reference")
     args = parser.parse_args()
     verify(args.compare_run, audit_dir=args.audit_run)
