@@ -1,0 +1,42 @@
+from pathlib import Path
+from subprocess import run
+from tempfile import TemporaryDirectory
+import unittest
+
+from verify_public_tree import verify
+
+
+class PublicTreeTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        run(["git", "init", "--quiet", self.root], check=True)
+        (self.root / ".gitignore").write_text("private/\n*.zip\n", encoding="utf-8")
+        (self.root / "README.md").write_text("Public fixture\n", encoding="utf-8")
+        self.git("add", ".gitignore", "README.md")
+
+    def git(self, *args):
+        return run(["git", "-C", self.root, *args], check=True, capture_output=True)
+
+    def test_accepts_public_tracked_files(self):
+        verify(self.root)
+
+    def test_rejects_an_ignored_file_that_was_force_added(self):
+        private = self.root / "private/notes.md"
+        private.parent.mkdir()
+        private.write_text("Internal fixture\n", encoding="utf-8")
+        self.git("add", "--force", "private/notes.md")
+        with self.assertRaisesRegex(ValueError, "Ignored paths are already tracked"):
+            verify(self.root)
+
+    def test_rejects_personal_email_and_private_key_material(self):
+        path = self.root / "notes.txt"
+        email = "fixture.user@" + "gmail.com"
+        key_header = "-----BEGIN " + "PRIVATE KEY-----"
+        path.write_text(f"{email}\n{key_header}\n", encoding="utf-8")
+        self.git("add", "notes.txt")
+        with self.assertRaisesRegex(ValueError, "personal email address"):
+            verify(self.root)
+
+
+if __name__ == "__main__":
+    unittest.main()

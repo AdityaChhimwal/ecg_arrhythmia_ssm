@@ -12,6 +12,12 @@ py -3.13 verify_phase1_evidence.py
 
 Expected summary: `Verified 40 recordings, 4 clean results and 60 paired noise trials`.
 
+Audit the tracked public tree before publishing a review checkpoint.
+
+```powershell
+py -3.13 verify_public_tree.py
+```
+
 **For live inference**, extract the private panel ZIP and open its `Project` folder in VS Code. It includes the frozen CNN, the record-101 input and the record-100 teaching fixture. Prepare the Windows environment once while online. Run from the project root.
 
 ```powershell

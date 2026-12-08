@@ -1,0 +1,66 @@
+"""Reject tracked private artifacts and common secret-bearing text patterns."""
+
+import argparse
+from pathlib import Path
+import re
+from subprocess import run
+from zipfile import BadZipFile, ZipFile
+
+PERSONAL_EMAIL = re.compile(rb"[a-z0-9._%+-]+@(?:gmail|outlook|yahoo)\.(?:com|in)\b", re.IGNORECASE)
+PRIVATE_KEY = re.compile(rb"-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----")
+PATTERNS = (("personal email address", PERSONAL_EMAIL), ("private key", PRIVATE_KEY))
+ARCHIVES = {".docx", ".xlsx", ".pptx"}
+
+
+def git(repo, *args, input_bytes=None):
+    result = run(["git", "-C", str(repo), *args], input=input_bytes, capture_output=True)
+    if result.returncode not in (0, 1):
+        raise RuntimeError(result.stderr.decode(errors="replace"))
+    return result
+
+
+def tracked_paths(repo):
+    result = git(repo, "ls-files", "-z")
+    return [Path(value.decode()) for value in result.stdout.split(b"\0") if value]
+
+
+def ignored_tracked_paths(repo, paths):
+    payload = b"\0".join(str(path).encode() for path in paths) + b"\0"
+    result = git(repo, "check-ignore", "--no-index", "-z", "--stdin", input_bytes=payload)
+    return [Path(value.decode()) for value in result.stdout.split(b"\0") if value]
+
+
+def matching_patterns(path):
+    payloads = [(str(path), path.read_bytes())]
+    if path.suffix.casefold() in ARCHIVES:
+        try:
+            with ZipFile(path) as archive:
+                payloads.extend((f"{path}:{name}", archive.read(name)) for name in archive.namelist()
+                                if name.endswith((".xml", ".rels")))
+        except BadZipFile as error:
+            raise ValueError(f"Invalid Office archive: {path}") from error
+    return [(label, description) for label, payload in payloads for description, pattern in PATTERNS
+            if pattern.search(payload)]
+
+
+def verify(repo):
+    repo = repo.resolve()
+    paths = tracked_paths(repo)
+    ignored = ignored_tracked_paths(repo, paths)
+    if ignored:
+        raise ValueError("Ignored paths are already tracked: " + ", ".join(map(str, ignored)))
+    findings = []
+    for relative in paths:
+        path = repo / relative
+        if path.is_file() and path.stat().st_size <= 5_000_000:
+            findings.extend(matching_patterns(path))
+    if findings:
+        details = ", ".join(f"{path} ({description})" for path, description in findings)
+        raise ValueError("Potential private material in tracked files: " + details)
+    print(f"Verified {len(paths)} tracked paths contain no ignored artifacts or private text patterns")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", type=Path, default=Path.cwd())
+    verify(parser.parse_args().repo)
