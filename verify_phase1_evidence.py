@@ -8,11 +8,14 @@ import json
 from math import isclose
 from pathlib import Path
 
+from summarize_seed_robustness import build_summary
+
 EVIDENCE = Path(__file__).resolve().parent / "evidence"
 MODELS = ("cnn", "mamba", "transformer", "cnn_mamba")
 CLASSES = ("N", "S", "V", "F", "Q")
 SNR_DB = (24, 12, 6, 0, -6)
 NOISE_SEEDS = (20261201, 20261202, 20261203)
+SEED_RUNS = ("linux-cpu", "linux-cpu-seed-20261128")
 
 
 def read_json(path):
@@ -146,7 +149,16 @@ def check_reproduction(run_dir, clean, noisy):
         require(candidate_trials[key] == matrix, f"Noise rerun matrix differs for {key}")
 
 
+def check_seed_summary():
+    comparison = EVIDENCE / "model-comparison"
+    path = comparison / "training-seed-summary.json"
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    calculated = build_summary([comparison / name for name in SEED_RUNS])
+    require(saved == calculated, "Training-seed summary differs from its source evidence")
+
+
 def verify(run_dir=None, *, audit_dir=None):
+    check_seed_summary()
     manifest = read_csv("split/mitbih_v1.csv")
     split = read_json("split/protocol.json")
     comparison = audit_dir if audit_dir is not None else EVIDENCE / "model-comparison"

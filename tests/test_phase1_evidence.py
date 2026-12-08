@@ -41,6 +41,22 @@ class Phase1EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Audit hash mismatch"):
             evidence.verify()
 
+    def test_rejects_changed_training_seed_summary(self):
+        path = self.root / "model-comparison/training-seed-summary.json"
+        summary = json.loads(path.read_text(encoding="utf-8"))
+        summary["noise_trial_wins"]["cnn"] -= 1
+        path.write_text(json.dumps(summary), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Training-seed summary differs"):
+            evidence.verify()
+
+    def test_seed_summary_recomputes_source_macro_f1(self):
+        path = self.root / "model-comparison/linux-cpu/noise_validation.json"
+        noise = json.loads(path.read_text(encoding="utf-8"))
+        noise["trials"][0]["macro_f1"] += 0.01
+        path.write_text(json.dumps(noise), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Wrong noise macro-F1"):
+            evidence.verify()
+
     def test_reproduction_uses_trial_keys_and_ignores_serialization_details(self):
         run_dir = self.root.parent / "rerun"
         copytree(self.root / "model-comparison", run_dir)
