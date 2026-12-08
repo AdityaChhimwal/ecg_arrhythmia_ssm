@@ -136,3 +136,9 @@ python verify_phase1_evidence.py --audit-run evidence/model-comparison/linux-cpu
 The committed results can be checked offline with `python verify_phase1_evidence.py --audit-run evidence/model-comparison/linux-cpu-seed-20261128`. Combining `--audit-run` with `--compare-run` checks the selected epochs and all clean and noise matrices against that archived run. A regenerated clean file can carry new timings and checkpoint digests. The noise output must identify the clean file it used and agree with the recorded checkpoint digests when available.
 
 On 6 December 2026, a fresh Linux CPU replay of seed `20261128` matched all four selected clean matrices and all 60 noise matrices in the archived run.
+
+The machine-checkable [training-seed summary](../evidence/model-comparison/training-seed-summary.json) links these two runs by file hash. Across 30 paired noise trials, the CNN led 19 and the Transformer led 11. Each won clean validation under one training seed. The summary also records macro-F1 ranges at every SNR and all six single-class hybrid outcomes at −6 dB. Regenerate it with standard Python only.
+
+```sh
+python summarize_seed_robustness.py evidence/model-comparison/linux-cpu evidence/model-comparison/linux-cpu-seed-20261128 --output outputs/training-seed-summary.json
+```

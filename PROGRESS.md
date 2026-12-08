@@ -18,6 +18,8 @@ The [four-model comparison](docs/development-comparison.md) evaluated the CNN, s
 
 At training seed `20261127`, the [Linux follow-up](docs/development-comparison.md#linux-paired-noise-follow-up) and the Windows benchmark both put the CNN first in all 15 noise conditions. The [second Linux seed](docs/development-comparison.md#training-seed-sensitivity-on-linux) put the Transformer first in 11 of 15. The hybrid collapsed to one class in every −6 dB draw under both seeds, switching from S to N with the second seed.
 
+The [cross-seed summary](evidence/model-comparison/training-seed-summary.json) is regenerated and checked from the two archived Linux runs. It records 19 CNN and 11 Transformer wins across the 30 paired noise trials.
+
 ## Scope and open work
 
 - [Synopsis alignment](docs/phase1-alignment-review.md) tracks the numbered core objectives and their evidence.
