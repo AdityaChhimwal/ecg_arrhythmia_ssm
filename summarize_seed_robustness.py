@@ -78,8 +78,14 @@ def build_summary(directories):
     for clean, noise in zip(cleans, noises, strict=True):
         training_seed = clean["seed"]
         for trial in noise["trials"]:
+            model = trial["model"]
+            if model not in MODELS:
+                raise ValueError(f"Unexpected model in noise trials: {model}")
             key = training_seed, trial["snr_db"], trial["seed"]
-            trial_groups.setdefault(key, {})[trial["model"]] = trial
+            group = trial_groups.setdefault(key, {})
+            if model in group:
+                raise ValueError(f"Duplicate paired trial: {key + (model,)}")
+            group[model] = trial
             predictions = [sum(column) for column in zip(*trial["confusion"], strict=True)]
             nonzero = [index for index, count in enumerate(predictions) if count]
             if len(nonzero) == 1:
@@ -87,8 +93,12 @@ def build_summary(directories):
                                   "snr_db": trial["snr_db"], "model": trial["model"],
                                   "predicted_class": clean["classes"][nonzero[0]],
                                   "beats": predictions[nonzero[0]]})
-    expected_trials = len(cleans) * len(noises[0]["snr_db"]) * len(noises[0]["seeds"])
-    if len(trial_groups) != expected_trials or any(set(group) != set(MODELS) for group in trial_groups.values()):
+    expected_groups = {(training_seed, level, noise_seed)
+                       for training_seed in training_seeds
+                       for level in noises[0]["snr_db"]
+                       for noise_seed in noises[0]["seeds"]}
+    if set(trial_groups) != expected_groups or any(set(group) != set(MODELS)
+                                                   for group in trial_groups.values()):
         raise ValueError("Incomplete paired trial coverage")
     for group in trial_groups.values():
         winner = max(MODELS, key=lambda name: group[name]["macro_f1"])

@@ -57,6 +57,22 @@ class Phase1EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Wrong noise macro-F1"):
             evidence.verify()
 
+    def test_seed_summary_rejects_a_duplicate_paired_trial(self):
+        path = self.root / "model-comparison/linux-cpu/noise_validation.json"
+        noise = json.loads(path.read_text(encoding="utf-8"))
+        noise["trials"].append(noise["trials"][0].copy())
+        path.write_text(json.dumps(noise), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Duplicate paired trial"):
+            evidence.verify()
+
+    def test_seed_summary_rejects_an_unexpected_noise_condition(self):
+        path = self.root / "model-comparison/linux-cpu/noise_validation.json"
+        noise = json.loads(path.read_text(encoding="utf-8"))
+        noise["trials"][0]["snr_db"] = 99
+        path.write_text(json.dumps(noise), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Incomplete paired trial coverage"):
+            evidence.verify()
+
     def test_reproduction_uses_trial_keys_and_ignores_serialization_details(self):
         run_dir = self.root.parent / "rerun"
         copytree(self.root / "model-comparison", run_dir)
