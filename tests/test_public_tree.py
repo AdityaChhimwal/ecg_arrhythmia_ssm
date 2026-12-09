@@ -37,6 +37,24 @@ class PublicTreeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "personal email address"):
             verify(self.root)
 
+    def test_scans_the_index_instead_of_mutable_working_tree_bytes(self):
+        path = self.root / "notes.txt"
+        email = "staged.fixture@" + "outlook.com"
+        path.write_text(email + "\n", encoding="utf-8")
+        self.git("add", "notes.txt")
+        path.write_text("Sanitized working copy\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "personal email address"):
+            verify(self.root)
+
+    def test_scans_tracked_content_even_when_working_file_is_missing(self):
+        path = self.root / "notes.txt"
+        key_header = "-----BEGIN " + "PRIVATE KEY-----"
+        path.write_text(key_header + "\n", encoding="utf-8")
+        self.git("add", "notes.txt")
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "private key"):
+            verify(self.root)
+
 
 if __name__ == "__main__":
     unittest.main()

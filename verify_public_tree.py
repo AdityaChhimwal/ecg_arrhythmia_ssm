@@ -1,6 +1,7 @@
 """Reject tracked private artifacts and common secret-bearing text patterns."""
 
 import argparse
+from io import BytesIO
 from pathlib import Path
 import re
 from subprocess import run
@@ -30,11 +31,18 @@ def ignored_tracked_paths(repo, paths):
     return [Path(value.decode()) for value in result.stdout.split(b"\0") if value]
 
 
-def matching_patterns(path):
-    payloads = [(str(path), path.read_bytes())]
+def indexed_bytes(repo, path):
+    result = git(repo, "show", f":{path.as_posix()}")
+    if result.returncode:
+        raise ValueError(f"Cannot read tracked blob from index: {path}")
+    return result.stdout
+
+
+def matching_patterns(path, content):
+    payloads = [(str(path), content)]
     if path.suffix.casefold() in ARCHIVES:
         try:
-            with ZipFile(path) as archive:
+            with ZipFile(BytesIO(content)) as archive:
                 payloads.extend((f"{path}:{name}", archive.read(name)) for name in archive.namelist()
                                 if name.endswith((".xml", ".rels")))
         except BadZipFile as error:
@@ -51,9 +59,9 @@ def verify(repo):
         raise ValueError("Ignored paths are already tracked: " + ", ".join(map(str, ignored)))
     findings = []
     for relative in paths:
-        path = repo / relative
-        if path.is_file() and path.stat().st_size <= 5_000_000:
-            findings.extend(matching_patterns(path))
+        content = indexed_bytes(repo, relative)
+        if len(content) <= 5_000_000:
+            findings.extend(matching_patterns(relative, content))
     if findings:
         details = ", ".join(f"{path} ({description})" for path, description in findings)
         raise ValueError("Potential private material in tracked files: " + details)
