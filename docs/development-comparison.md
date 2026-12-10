@@ -142,3 +142,32 @@ The machine-checkable [training-seed summary](../evidence/model-comparison/train
 ```sh
 python summarize_seed_robustness.py evidence/model-comparison/linux-cpu evidence/model-comparison/linux-cpu-seed-20261128 --output outputs/training-seed-summary.json
 ```
+
+## Supervisor error and confidence questions
+
+This focused audit replays the original Windows matched checkpoints at training seed `20261127`. It changes no model, training, preprocessing, split or reference result. The four clean matrices and all twelve 0 dB matrices must match the archived evidence before the audit is accepted. The six held-out patients remain unscored.
+
+| Model | Clean errors | Mean 0 dB errors | Mean correct-to-wrong beats | New errors with score rise | Mean paired score change (pp) |
+|---|---:|---:|---:|---:|---:|
+| CNN | 1,563 | 2,743.3 | 1,655.7 | 39.35% | -5.90 |
+| Mamba-style SSM | 2,026 | 8,692.3 | 7,429.0 | 2.36% | -39.17 |
+| Transformer | 2,636 | 3,347.7 | 2,127.3 | 14.11% | -28.02 |
+| CNN-SSM hybrid | 1,545 | 13,621.3 | 12,424.7 | 30.15% | -6.97 |
+
+The Transformer makes the most clean errors; the hybrid makes the most at 0 dB. N contributes the most clean errors in absolute counts because it dominates support. By missed fraction, Q is missed entirely by all four models. F is missed entirely except for two Transformer detections; S recall is only 0.34–2.41%. Read precision, recall and F1 together. All per-class metrics and confusion counts are in the [audit JSON](../evidence/error-audit/noise_errors.json); the report includes the clean tables and the hybrid's mean 0 dB matrix. Validation Q contains just six unclassifiable beats from two patients, unlike the mostly paced training Q group.
+
+The [compressed beat-level CSV](../evidence/error-audit/zero_db_new_errors.csv.gz) identifies every correct-clean/wrong-0 dB heartbeat by model, noise seed, record, patient, annotation sample and symbol. It also saves the clean and noisy maximum softmax scores. Counts average three independent perturbations of the same validation beats; they are not counts of distinct people or a union of unique beats.
+
+Mean scores among wrong predictions change from 73.34% to 82.85% for CNN, 71.12% to 49.06% for SSM, 56.64% to 51.80% for Transformer, and 73.72% to 85.45% for the hybrid. These are different error populations. The paired columns above answer whether the *same* formerly correct beat receives a higher score when it becomes wrong. Some do, while all four average paired changes are negative. Raw softmax scores are uncalibrated. The shipped five-epoch pilot replays the supervisor's S-to-N example at 97.53%, compared with the earlier quoted 97.59%; use the replayed value for this checkpoint.
+
+At 0 dB the hybrid predicts S for 94.96% of inputs, with 97.02% S recall but only 2.06% precision. This false-alarm collapse explains its 0.3061 to 0.0308 macro-F1 decrease. Confusion matrices establish the observed failure, not a unique causal defect. Class imbalance, scarce minority-patient examples, similar morphology, short beat context and the three-epoch budget remain candidate contributors. Class weights and patient-wise splitting are already implemented. The original Phase 2 component/capacity/training and noise-augmentation controls should test improvements without selecting settings to force a hybrid win. The two Linux seeds above already show that rankings depend on training seed.
+
+The publisher abstract for Ozturk and Cetintas (C01) already studies the patient-wise CNN–Mamba quality/cost trade-off. Its reported 85.91% accuracy and 0.3718 macro-F1 concern four classes and 101,315 beats. Its approximately 44% parameter reduction and nearly fivefold inference advantage belong to its own comparisons. Our five-class, two-lead unfused CPU hybrid has 10,597 parameters and 2.191 ms median inference versus CNN's 8,933 and 0.422 ms. An efficiency advantage is therefore not established here. The original fixed-protocol comparison remains a valid investigation; a claim that patient-wise CNN–Mamba itself is a new research gap would be unsupported.
+
+After generating the matched checkpoints with `python compare_models.py`, run:
+
+```powershell
+python audit_errors.py
+```
+
+This optional command writes `outputs/error-audit/noise_errors.json` and `zero_db_new_errors.csv.gz`. It audits clean and 0 dB only; the original noise sweep retains all five SNR levels. No retraining or held-out scoring occurs in the audit.

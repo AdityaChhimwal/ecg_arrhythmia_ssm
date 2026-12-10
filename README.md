@@ -83,6 +83,8 @@ if ($frozen -ne $rebuilt) { throw 'Regenerated split differs from the frozen man
 
 `data/` holds raw inputs. `outputs/` holds local caches, weights and runs. `evidence/` contains the versioned audit tables, split, confusion matrices and performance measurements. `tests/` covers decoding, preprocessing, leakage checks, model gradients, paired perturbations and result verification.
 
+The optional supervisor error audit reuses the matched checkpoints: run `python audit_errors.py` after `python compare_models.py`. It records class-wise errors, exact clean-to-0 dB failures and paired confidence changes while checking the original confusion matrices. [Questions and measured answers](docs/development-comparison.md#supervisor-error-and-confidence-questions) · [Saved audit](evidence/error-audit/noise_errors.json) · [Affected beats](evidence/error-audit/zero_db_new_errors.csv.gz)
+
 ## Project and panel materials
 
 | Material | Where to find it |

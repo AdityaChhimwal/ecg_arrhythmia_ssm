@@ -9,7 +9,7 @@
 | Establish a patient-disjoint benchmark | [Pipeline](docs/day3-pipeline.md), [split manifest](evidence/split/mitbih_v1.csv) and [configuration](evidence/split/protocol.json) | The 40 eligible MLII/V1 records cover 39 patients. Train, validation and test contain 27, 6 and 6 patients. The manifest regenerates byte for byte. Development preprocessing produced 78,022 beats. |
 | Establish a development baseline | [CNN validation metrics](evidence/cnn/validation.json), [majority reference](evidence/majority/metrics.json) and [replay](evidence/error-audit/replay.json) | CNN macro-F1 was 0.3322 versus 0.1905 for always-N on the same 14,449 validation beats. The replay reproduced every confusion-matrix cell. |
 | Review prior work and document the methodology | [Literature inventory](docs/literature.csv), [synopsis citation audit](docs/synopsis-citations.csv), [Part 1](docs/paper-part-1.md) and [Part 2](docs/paper-part-2.md) | The inventory documents the evidence consulted for 22 papers. Part 2 adds the implemented pipeline, matched development comparison and synthetic-noise protocol. |
-| Verify the report and presentation review copies | [Document verification](docs/phase1-document-verification.md), [package checks](evidence/day9-package-verification.json) and [rehearsal guide](docs/phase1-panel-rehearsal.md) | The December report spans 16 A4 pages. The panel deck has 14 slides and a PDF backup. |
+| Verify the report and presentation review copies | [Document verification](docs/phase1-document-verification.md), [package checks](evidence/day9-package-verification.json) and [rehearsal guide](docs/phase1-panel-rehearsal.md) | The updated December report spans 19 A4 pages. The panel deck has 14 slides and a PDF backup. |
 | Reproduce a panel example offline | [Offline demo](docs/phase1-offline-demo.md) and [captured output](evidence/panel_demo.json) | The frozen CNN predicts N for reference sample 135299 of record 101, whose reference class is S. The slim and full caches reproduced the same output. |
 
 ## Matched development comparison
@@ -47,3 +47,12 @@ The December report integrates the matched clean and noise measurements into Cha
 - Added dataset attribution, asset checksums and complete clone instructions. Reserved test patients remain outside all development caches and reported scores.
 - Kept the existing experiment evidence and commit history; local environments, alternate trials and private submission copies remain excluded.
 - Validation: all 185 bundled asset checksums verified, 45 project tests passed, and the panel/teaching demonstrations ran locally.
+
+## 10 December 2026 - Focused supervisor corrections
+
+- Retained the original model, training, preprocessing, class weights, frozen patient split, datasets, dependencies and all baseline results. No architecture or hyperparameter expansion.
+- Added the optional `audit_errors.py` replay: four clean and twelve paired 0 dB matrices match the original evidence. The versioned audit includes per-class metrics, total errors, transition groups and the exact newly wrong beat identities with paired scores.
+- Answered the supervisor's five questions in [the development comparison](docs/development-comparison.md#supervisor-error-and-confidence-questions). Distinguished total mistakes from per-class miss rates and high-score errors from paired score increases. The hybrid's 0 dB failure is dominated by S false alarms; no hybrid advantage is forced.
+- Corrected C01's verified author byline in the literature CSV/workbook and manuscript sources. Kept the original five-class, patient-wise performance/robustness/cost question without claiming a novel patient-wise CNN–Mamba gap.
+- Updated the actual December college report to 19 pages with the original seven chapters, front matter, Introduction and core objectives retained. The five expected outcomes now have explicit Phase 1 status. Private academic copies remain outside the public repository.
+- Validation: 49 tests passed; the clean/0 dB replay matched its frozen references. Reserved test patients remain unscored. See the document verification record for the report proof.
