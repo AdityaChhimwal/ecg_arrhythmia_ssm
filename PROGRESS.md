@@ -40,3 +40,10 @@ The [cross-seed summary](evidence/model-comparison/training-seed-summary.json) i
 ### December panel edition
 
 The December report integrates the matched clean and noise measurements into Chapter 5. The two conference manuscripts have citation-free introductions and numbered references in first-use order. The updated talk includes the comparison and synthetic-noise failure in slides 9 and 10. The private panel package includes the editable academic files, print proofs and runnable project. The VS Code tasks mirror the three commands in the [README](README.md). All 22 tests passed on the verified code and the one-beat demo reproduced the saved output.
+
+## 10 December 2026 - Complete teammate clone
+
+- Added the 48 checksum-verified MIT-BIH recordings, pinned WFDB teaching fixture, frozen train/validation caches, pilot CNN checkpoint and one-beat panel input.
+- Added dataset attribution, asset checksums and complete clone instructions. Reserved test patients remain outside all development caches and reported scores.
+- Kept the existing experiment evidence and commit history; local environments, alternate trials and private submission copies remain excluded.
+- Validation: all 185 bundled asset checksums verified, 45 project tests passed, and the panel/teaching demonstrations ran locally.

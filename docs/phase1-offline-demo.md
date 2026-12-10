@@ -12,7 +12,7 @@ python -m venv .venv
 .\.venv\Scripts\python panel_demo.py
 ```
 
-The downloadable demonstration has the processed beat in `outputs/panel/record101.npz` and the saved checkpoint in `outputs/cnn/beat_cnn.pt`. Once dependencies are installed, the final command uses those local files. To reproduce the same output with the full prepared record in an existing checkout, pass `--record-file outputs/beats/validation/101.npz`. See `evidence/panel_demo.json` for a captured result. Runtime scores can differ slightly across CPU or package builds.
+A fresh clone has the processed beat in `outputs/panel/record101.npz` and the saved checkpoint in `outputs/cnn/beat_cnn.pt`. Once dependencies are installed, the final command uses those local files. To reproduce the same output with the full prepared record in an existing checkout, pass `--record-file outputs/beats/validation/101.npz`. See `evidence/panel_demo.json` for a captured result. Runtime scores can differ slightly across CPU or package builds.
 
 ## Explain the program in 60 seconds
 

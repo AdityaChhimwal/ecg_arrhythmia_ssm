@@ -20,7 +20,7 @@ PATTERNS = (
     ("Google API key", GOOGLE_API_KEY),
 )
 ARCHIVES = {".docx", ".xlsx", ".pptx"}
-MAX_SCAN_BYTES = 5_000_000
+MAX_SCAN_BYTES = 16_000_000
 
 
 def git(repo, *args, input_bytes=None):

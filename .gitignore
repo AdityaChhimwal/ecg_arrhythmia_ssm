@@ -2,8 +2,38 @@
 __pycache__/
 *.pyc
 .env
-data/
-outputs/
+# Publish only the frozen, documented inputs and replay assets.
+data/*
+!data/README.md
+!data/mitdb/
+!data/demo/
+data/mitdb/*
+!data/mitdb/[0-9][0-9][0-9].hea
+!data/mitdb/[0-9][0-9][0-9].atr
+!data/mitdb/[0-9][0-9][0-9].dat
+!data/mitdb/RECORDS
+!data/mitdb/SHA256SUMS.txt
+data/demo/*
+!data/demo/100s.hea
+!data/demo/100s.atr
+!data/demo/100s.dat
+outputs/*
+!outputs/README.md
+!outputs/beats/
+!outputs/cnn/
+!outputs/panel/
+outputs/beats/*
+!outputs/beats/protocol.json
+!outputs/beats/train/
+!outputs/beats/validation/
+outputs/beats/train/*
+!outputs/beats/train/*.npz
+outputs/beats/validation/*
+!outputs/beats/validation/*.npz
+outputs/cnn/*
+!outputs/cnn/beat_cnn.pt
+outputs/panel/*
+!outputs/panel/record101.npz
 
 # Local review and submission copies
 .env.*

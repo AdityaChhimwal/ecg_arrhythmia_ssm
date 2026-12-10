@@ -1,2 +1,9 @@
 evidence/**/*.csv text eol=lf
 evidence/**/*.json text eol=lf
+
+# Preserve upstream checksums and binary arrays on every platform.
+data/mitdb/* -text
+data/demo/* -text
+outputs/**/*.npz binary
+outputs/cnn/*.pt binary
+outputs/beats/protocol.json -text

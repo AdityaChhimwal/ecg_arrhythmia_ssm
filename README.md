@@ -2,6 +2,22 @@
 
 This B.Tech project compares four lightweight classifiers on the same annotated heartbeats from unseen patients. The inputs are MLII and V1 waveforms cropped around a reference beat. The output is one of five groups (N, S, V, F, Q).
 
+## Clone the complete runnable project
+
+The repository includes all 48 raw MIT-BIH recordings (waveforms, headers and annotations), the frozen train/validation beat arrays, the five-epoch pilot CNN checkpoint and both demonstration inputs. The bundled assets total about 230 MB. A normal clone downloads the actual files; Git LFS and a separate panel ZIP are not required for running the project.
+
+On Windows, install Git and Python 3.13, then run:
+
+```powershell
+git clone https://github.com/AdityaChhimwal/ecg_arrhythmia_ssm.git
+cd ecg_arrhythmia_ssm
+py -3.13 verify_project_assets.py
+```
+
+Follow the environment and inference commands below. Dependency installation needs an internet connection once; the supplied data and saved CNN then work offline. On Linux, use Python 3.13 and `.venv/bin/python`; for macOS, install a platform-compatible PyTorch build.
+
+See [dataset attribution](data/README.md) and [bundled outputs](outputs/README.md). `project-assets.json` records the size, SHA-256 and Git object hash of every bundled asset. The reserved test patients appear in the raw corpus and frozen split only; no test beat cache or test performance is supplied.
+
 ## Run the Phase 1 demonstration
 
 **From a fresh clone**, the following command audits the versioned development evidence. It uses only Python's standard library and runs offline.
@@ -18,7 +34,7 @@ Audit the tracked public tree before publishing a review checkpoint.
 py -3.13 verify_public_tree.py
 ```
 
-**For live inference**, extract the private panel ZIP and open its `Project` folder in VS Code. It includes the frozen CNN, the record-101 input and the record-100 teaching fixture. Prepare the Windows environment once while online. Run from the project root.
+**For live inference**, use this cloned repository. It includes the frozen CNN, the record-101 input and the record-100 teaching fixture. Prepare the Windows environment once while online. Run from the project root.
 
 ```powershell
 py -3.13 -m venv .venv
@@ -29,7 +45,7 @@ py -3.13 -m venv .venv
 
 In VS Code, use **Terminal → Run Task** and select **Verify Phase 1 evidence**, **Replay panel beat** or **Run project tests** after creating the environment. On Linux or macOS, use `.venv/bin/python` and install a PyTorch build appropriate for the platform. The reference environment is Windows, Python 3.13 and PyTorch CPU 2.9.1.
 
-The [panel example](docs/phase1-offline-demo.md) replays an actual classification error. Record 101, sample 135299, has reference symbol A (group S). The five-epoch pilot CNN predicts N on a 2 × 216 input. Compare the output with the [saved prediction](evidence/panel_demo.json). The [record-100 teaching example](demo.py) uses MLII/V5 and can download its checksum-verified fixture on the first run.
+The [panel example](docs/phase1-offline-demo.md) replays an actual classification error. Record 101, sample 135299, has reference symbol A (group S). The five-epoch pilot CNN predicts N on a 2 × 216 input. Compare the output with the [saved prediction](evidence/panel_demo.json). The [record-100 teaching example](demo.py) uses MLII/V5 and verifies the bundled fixture against its pinned source checksums.
 
 ## Phase 1 findings
 
@@ -48,7 +64,7 @@ The table uses training seed `20261127`. A second Linux seed changed the clean a
 
 ## Reproduce the development pipeline
 
-After installing the CPU requirements above, run the commands below from the project root. The audit covers the full MIT-BIH corpus. Preprocessing, training and scoring use only the training and validation patients in the frozen manifest. The regenerated audit and split go to `outputs/`, where you can check them against the versioned evidence.
+After installing the CPU requirements above, run the commands below from the project root. The raw corpus and development caches are already bundled. The download command is optional and restores files from PhysioNet. The audit covers the full MIT-BIH corpus. Preprocessing, training and scoring use only the training and validation patients in the frozen manifest. The regenerated audit and split go to `outputs/`, where you can check them against the versioned evidence.
 
 ```powershell
 .\.venv\Scripts\python.exe download_mitbih.py
