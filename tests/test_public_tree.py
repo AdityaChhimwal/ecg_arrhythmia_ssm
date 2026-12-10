@@ -55,6 +55,30 @@ class PublicTreeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "private key"):
             verify(self.root)
 
+    def test_rejects_a_github_token(self):
+        path = self.root / "credentials.txt"
+        token = "gh" + "p_" + "A" * 36
+        path.write_text(token + "\n", encoding="utf-8")
+        self.git("add", "credentials.txt")
+        with self.assertRaisesRegex(ValueError, "GitHub token"):
+            verify(self.root)
+
+    def test_rejects_a_cloud_access_key(self):
+        path = self.root / "credentials.txt"
+        access_key = "AK" + "IA" + "A" * 16
+        path.write_text(access_key + "\n", encoding="utf-8")
+        self.git("add", "credentials.txt")
+        with self.assertRaisesRegex(ValueError, "cloud access key"):
+            verify(self.root)
+
+    def test_rejects_a_google_api_key(self):
+        path = self.root / "credentials.txt"
+        api_key = "AI" + "za" + "A" * 35
+        path.write_text(api_key + "\n", encoding="utf-8")
+        self.git("add", "credentials.txt")
+        with self.assertRaisesRegex(ValueError, "Google API key"):
+            verify(self.root)
+
 
 if __name__ == "__main__":
     unittest.main()

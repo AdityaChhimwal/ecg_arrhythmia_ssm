@@ -9,7 +9,16 @@ from zipfile import BadZipFile, ZipFile
 
 PERSONAL_EMAIL = re.compile(rb"[a-z0-9._%+-]+@(?:gmail|outlook|yahoo)\.(?:com|in)\b", re.IGNORECASE)
 PRIVATE_KEY = re.compile(rb"-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----")
-PATTERNS = (("personal email address", PERSONAL_EMAIL), ("private key", PRIVATE_KEY))
+GITHUB_TOKEN = re.compile(rb"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})\b")
+CLOUD_ACCESS_KEY = re.compile(rb"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b")
+GOOGLE_API_KEY = re.compile(rb"\bAIza[A-Za-z0-9_-]{35}\b")
+PATTERNS = (
+    ("personal email address", PERSONAL_EMAIL),
+    ("private key", PRIVATE_KEY),
+    ("GitHub token", GITHUB_TOKEN),
+    ("cloud access key", CLOUD_ACCESS_KEY),
+    ("Google API key", GOOGLE_API_KEY),
+)
 ARCHIVES = {".docx", ".xlsx", ".pptx"}
 
 
