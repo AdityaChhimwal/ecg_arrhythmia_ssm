@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import verify_phase1_evidence as evidence
+import summarize_seed_robustness as robustness
 
 
 class Phase1EvidenceTests(unittest.TestCase):
@@ -55,6 +56,38 @@ class Phase1EvidenceTests(unittest.TestCase):
         noise["trials"][0]["macro_f1"] += 0.01
         path.write_text(json.dumps(noise), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Wrong noise macro-F1"):
+            evidence.verify()
+
+    def test_seed_summary_recomputes_all_source_metrics(self):
+        path = self.root / "model-comparison/linux-cpu/noise_validation.json"
+        noise = json.loads(path.read_text(encoding="utf-8"))
+        noise["trials"][0]["accuracy"] += 0.01
+        path.write_text(json.dumps(noise), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Wrong noise accuracy"):
+            evidence.verify()
+
+    def test_seed_summary_links_clean_and_noise_metadata(self):
+        directory = self.root / "model-comparison/linux-cpu"
+        clean_path = directory / "validation.json"
+        clean = json.loads(clean_path.read_text(encoding="utf-8"))
+        clean["manifest_sha256"] = "0" * 64
+        clean_path.write_text(json.dumps(clean), encoding="utf-8")
+        noise_path = directory / "noise_validation.json"
+        noise = json.loads(noise_path.read_text(encoding="utf-8"))
+        noise["reference_sha256"] = sha256(clean_path.read_bytes()).hexdigest()
+        noise_path.write_text(json.dumps(noise), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Clean and noise differ in manifest_sha256"):
+            evidence.verify()
+
+    def test_seed_summary_rejects_changed_validation_support(self):
+        path = self.root / "model-comparison/linux-cpu/noise_validation.json"
+        noise = json.loads(path.read_text(encoding="utf-8"))
+        trial = noise["trials"][0]
+        trial["confusion"][0][0] += 1
+        metrics, _ = robustness.matrix_metrics(trial["confusion"])
+        trial.update(metrics)
+        path.write_text(json.dumps(noise), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "different validation support"):
             evidence.verify()
 
     def test_seed_summary_rejects_a_duplicate_paired_trial(self):

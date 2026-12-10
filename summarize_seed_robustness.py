@@ -10,17 +10,32 @@ from statistics import fmean
 MODELS = ("cnn", "mamba", "transformer", "cnn_mamba")
 
 
-def macro_f1(confusion):
+def matrix_metrics(confusion):
     if len(confusion) != 5 or any(len(row) != 5 for row in confusion):
         raise ValueError("Expected a five-class confusion matrix")
+    if any(type(value) is not int or value < 0 for row in confusion for value in row):
+        raise ValueError("Confusion counts must be non-negative integers")
+    support = [sum(row) for row in confusion]
+    if any(count < 1 for count in support):
+        raise ValueError("Every class must have validation support")
     predicted = [sum(column) for column in zip(*confusion, strict=True)]
-    values = []
-    for index, row in enumerate(confusion):
-        support = sum(row)
-        if support < 1:
-            raise ValueError("Every class must have validation support")
-        values.append(2 * row[index] / (support + predicted[index]))
-    return fmean(values)
+    recall = [confusion[index][index] / support[index] for index in range(5)]
+    f1 = [2 * confusion[index][index] / (support[index] + predicted[index]) for index in range(5)]
+    return {
+        "accuracy": sum(confusion[index][index] for index in range(5)) / sum(support),
+        "balanced_accuracy": fmean(recall),
+        "macro_f1": fmean(f1),
+    }, tuple(support)
+
+
+def check_matrix_metrics(saved, confusion, kind, model):
+    calculated, support = matrix_metrics(confusion)
+    display_names = {"accuracy": "accuracy", "balanced_accuracy": "balanced accuracy",
+                     "macro_f1": "macro-F1"}
+    for name, value in calculated.items():
+        if not isclose(saved[name], value, rel_tol=0, abs_tol=1e-12):
+            raise ValueError(f"Wrong {kind} {display_names[name]} for {model}")
+    return support
 
 
 def read_run(directory):
@@ -33,13 +48,25 @@ def read_run(directory):
         raise ValueError(f"Noise evidence does not reference its clean run: {directory}")
     if set(clean["models"]) != set(noise["checkpoint_sha256"]) or set(clean["models"]) != set(MODELS):
         raise ValueError(f"Run does not contain the four expected models: {directory}")
+    for field in ("scope", "manifest_sha256", "classes", "torch", "threads", "batch_size"):
+        if clean[field] != noise[field]:
+            raise ValueError(f"Clean and noise differ in {field}: {directory}")
+    clean_supports = set()
     for name, model in clean["models"].items():
-        if not isclose(model["metrics"]["macro_f1"], macro_f1(model["confusion"]), rel_tol=0, abs_tol=1e-12):
-            raise ValueError(f"Wrong clean macro-F1 for {name}: {directory}")
+        clean_supports.add(check_matrix_metrics(model["metrics"], model["confusion"], "clean", name))
+        checkpoint = model.get("checkpoint_sha256")
+        if checkpoint is not None and checkpoint != noise["checkpoint_sha256"][name]:
+            raise ValueError(f"Clean and noise use different {name} checkpoints: {directory}")
+    if len(clean_supports) != 1:
+        raise ValueError(f"Clean models use different validation support: {directory}")
+    clean_support = clean_supports.pop()
+    if sum(clean_support) != noise["validation_beats"]:
+        raise ValueError(f"Clean matrices do not match validation_beats: {directory}")
     for trial in noise["trials"]:
-        if not isclose(trial["macro_f1"], macro_f1(trial["confusion"]), rel_tol=0, abs_tol=1e-12):
-            raise ValueError(f"Wrong noise macro-F1 for {trial['model']}: {directory}")
-    return clean_path, noise_path, clean, noise
+        support = check_matrix_metrics(trial, trial["confusion"], "noise", trial["model"])
+        if support != clean_support:
+            raise ValueError(f"Noise trial uses different validation support: {directory}")
+    return clean_path, noise_path, clean, noise, clean_support
 
 
 def distribution(values):
@@ -50,6 +77,8 @@ def build_summary(directories):
     runs = [read_run(Path(directory)) for directory in directories]
     cleans = [run[2] for run in runs]
     noises = [run[3] for run in runs]
+    if len({run[4] for run in runs}) != 1:
+        raise ValueError("Training runs use different validation support")
     common_clean = ("scope", "manifest_sha256", "classes", "epochs", "optimizer", "selection")
     common_noise = ("scope", "manifest_sha256", "classes", "snr_db", "seeds", "noise", "snr_domain",
                     "shared_draws", "validation_beats", "validation_patients")
@@ -108,11 +137,11 @@ def build_summary(directories):
             scores = [group[name]["macro_f1"] for key, group in trial_groups.items() if key[1] == level]
             models[name]["noise_macro_f1"][str(level)] = distribution(scores)
 
-    labels = [clean_path.parent.name for clean_path, _, _, _ in runs]
+    labels = [clean_path.parent.name for clean_path, _, _, _, _ in runs]
     if len(set(labels)) != len(labels):
         raise ValueError("Run directory names must be unique")
     source_sha256 = {}
-    for clean_path, noise_path, _, _ in runs:
+    for clean_path, noise_path, _, _, _ in runs:
         label = clean_path.parent.name
         source_sha256[f"{label}/validation.json"] = sha256(clean_path.read_bytes()).hexdigest()
         source_sha256[f"{label}/noise_validation.json"] = sha256(noise_path.read_bytes()).hexdigest()
