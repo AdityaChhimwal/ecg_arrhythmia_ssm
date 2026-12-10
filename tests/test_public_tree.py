@@ -2,6 +2,7 @@ from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from verify_public_tree import verify
 
@@ -78,6 +79,14 @@ class PublicTreeTests(unittest.TestCase):
         self.git("add", "credentials.txt")
         with self.assertRaisesRegex(ValueError, "Google API key"):
             verify(self.root)
+
+    def test_rejects_unscanned_large_files(self):
+        path = self.root / "large.bin"
+        path.write_bytes(b"A" * 11)
+        self.git("add", "large.bin")
+        with patch("verify_public_tree.MAX_SCAN_BYTES", 10):
+            with self.assertRaisesRegex(ValueError, "exceed the privacy scan limit"):
+                verify(self.root)
 
 
 if __name__ == "__main__":

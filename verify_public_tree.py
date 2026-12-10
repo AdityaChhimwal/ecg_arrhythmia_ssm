@@ -20,6 +20,7 @@ PATTERNS = (
     ("Google API key", GOOGLE_API_KEY),
 )
 ARCHIVES = {".docx", ".xlsx", ".pptx"}
+MAX_SCAN_BYTES = 5_000_000
 
 
 def git(repo, *args, input_bytes=None):
@@ -67,10 +68,16 @@ def verify(repo):
     if ignored:
         raise ValueError("Ignored paths are already tracked: " + ", ".join(map(str, ignored)))
     findings = []
+    oversized = []
     for relative in paths:
         content = indexed_bytes(repo, relative)
-        if len(content) <= 5_000_000:
-            findings.extend(matching_patterns(relative, content))
+        if len(content) > MAX_SCAN_BYTES:
+            oversized.append(relative)
+            continue
+        findings.extend(matching_patterns(relative, content))
+    if oversized:
+        raise ValueError("Tracked files exceed the privacy scan limit: " +
+                         ", ".join(map(str, oversized)))
     if findings:
         details = ", ".join(f"{path} ({description})" for path, description in findings)
         raise ValueError("Potential private material in tracked files: " + details)
