@@ -123,6 +123,15 @@ class Phase1EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Noise rerun matrix differs"):
             evidence.verify(run_dir)
 
+    def test_reproduction_rejects_training_augmentation_mismatch(self):
+        run_dir = self.root.parent / "rerun"
+        run_dir.mkdir()
+        run = evidence.read_json("model-comparison/validation.json")
+        run["training_augmentation"] = {"enabled": True, "probability": 0.5, "snr_db": [0, 6, 12, 24]}
+        (run_dir / "validation.json").write_text(json.dumps(run), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "differs in training augmentation"):
+            evidence.verify(run_dir)
+
     def test_reports_clean_mismatch_before_requiring_noise_results(self):
         run_dir = self.root.parent / "rerun"
         run_dir.mkdir()

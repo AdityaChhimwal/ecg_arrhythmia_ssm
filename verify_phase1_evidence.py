@@ -117,6 +117,10 @@ def check_reproduction(run_dir, clean, noisy):
                     "training_weights")
     for field in clean_fields:
         require(candidate_clean.get(field) == clean[field], f"Clean rerun differs in {field}")
+    reference_aug = clean.get("training_augmentation", {})
+    candidate_aug = candidate_clean.get("training_augmentation", {})
+    if reference_aug.get("enabled", False) or candidate_aug.get("enabled", False):
+        require(candidate_aug == reference_aug, "Clean rerun differs in training augmentation")
 
     models = candidate_clean["models"]
     require(models.keys() == clean["models"].keys(), "Clean rerun has different models")

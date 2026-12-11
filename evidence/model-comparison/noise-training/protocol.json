@@ -1,0 +1,25 @@
+{
+  "base_commit": "e31dc28c156b389cd56e5793c064493223b54fe2",
+  "manifest_sha256": "9f987242c0ba1aa8e91692467d54b2be076e24ba39e006adcefb01285d1adcca",
+  "scope": "Development validation only; fixed two-arm, two-seed follow-up",
+  "architectures": ["cnn", "mamba", "transformer", "cnn_mamba"],
+  "training_seeds": [20261127, 20261128],
+  "epochs_per_model_per_arm": 8,
+  "batch_size": 128,
+  "threads": 4,
+  "arms": ["clean", "noise"],
+  "training_noise": {
+    "probability": 0.5,
+    "snr_db": [0, 6, 12, 24],
+    "snr_sampling": "Uniform independent choice per beat",
+    "seed": "training seed + 100000, reset for each architecture",
+    "generator": "Existing independent 0.5-40 Hz band-limited Gaussian unit_noise",
+    "domain": "Added after normalization; per-beat, per-lead RMS scaling",
+    "pairing": "Same minibatch order and perturbation draws across architectures"
+  },
+  "unchanged": ["architecture", "preprocessing", "class mapping", "patient split", "class weights", "optimizer", "learning rate", "weight decay", "selection rule"],
+  "checkpoint_selection": "Earliest highest clean-validation macro-F1",
+  "evaluation_snr_db": [24, 12, 6, 0, -6],
+  "evaluation_noise_seeds": [20261201, 20261202, 20261203],
+  "interpretation": "0 dB is included in augmented training. New noise draws and validation patients are separate from training. Reused development validation is not independent final testing. Preserve all original results and report every model, arm and seed."
+}
