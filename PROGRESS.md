@@ -56,3 +56,7 @@ The December report integrates the matched clean and noise measurements into Cha
 - Corrected C01's verified author byline in the literature CSV/workbook and manuscript sources. Kept the original five-class, patient-wise performance/robustness/cost question without claiming a novel patient-wise CNN–Mamba gap.
 - Updated the actual December college report to 19 pages with the original seven chapters, front matter, Introduction and core objectives retained. The five expected outcomes now have explicit Phase 1 status. Private academic copies remain outside the public repository.
 - Validation: 49 tests passed; the clean/0 dB replay matched its frozen references. Reserved test patients remain unscored. See the document verification record for the report proof.
+
+## 11 December 2026 — Clean-training control
+
+An eight-epoch clean-training control with the same seed selected epoch 4 for the hybrid. Its macro-F1 reached 0.3134 on clean input and 0.0612 at 0 dB. The first three epochs reproduced the published histories for all four models. All 60 noisy validation matrices and all four clean matrices passed the evidence checks. The 16-page progress edition retains the original chapter structure and records these completed results. Both manuscript sources use the same study populations, reference results and selection rule. The equal-budget augmentation comparison is under way. [Protocol and results](docs/noise-training-followup.md)

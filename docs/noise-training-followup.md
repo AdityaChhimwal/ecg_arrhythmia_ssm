@@ -10,9 +10,11 @@ The clean eight-epoch arm separates the effect of a longer training budget from 
 
 Zero dB is present in augmented training. These results therefore measure new noise draws on development patients at a familiar severity. They do not establish performance on unseen noise types or the reserved test patients. Six validation patients and two training seeds are a limited basis for generalization. All models, both arms and both seeds are reported; a hybrid win is not assumed.
 
-## Reproduce
+## Completed clean-training control
 
 The eight-epoch clean control at seed 20261127 selected the hybrid at epoch four. Clean macro-F1 was 0.3134 and mean 0 dB macro-F1 was 0.0612. The corresponding three-epoch values were 0.3061 and 0.0308. Extra clean training improved both scores in this run, but severe sensitivity to noise persisted. [Eight-epoch clean evidence](../evidence/model-comparison/noise-training/20261127-clean/validation.json) and [noise trials](../evidence/model-comparison/noise-training/20261127-clean/noise_validation.json).
+
+## Reproduce
 
 Use the existing environment and development cache, from the project root. These commands run the fixed arms without touching the original evidence.
 
@@ -29,4 +31,4 @@ foreach ($seed in 20261127, 20261128) {
 }
 ```
 
-After reproduction, compare one run with its own archived arm using `verify_phase1_evidence.py --audit-run evidence/model-comparison/noise-training/20261127-noise --compare-run outputs/training-followup/20261127-noise`. The verifier checks the augmentation recipe when enabled, as well as the split, class supports, selection, checkpoint links and every clean/noise matrix. The complete artifact paths and measured results are added below after all fixed runs finish.
+After reproduction, compare one run with its own archived arm using `verify_phase1_evidence.py --audit-run evidence/model-comparison/noise-training/20261127-noise --compare-run outputs/training-followup/20261127-noise`. The verifier checks the augmentation recipe when enabled, as well as the split, class supports, selection, checkpoint links and every clean/noise matrix.
