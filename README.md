@@ -39,11 +39,13 @@ py -3.13 verify_public_tree.py
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-cnn.txt
-.\.venv\Scripts\python.exe panel_demo.py
+.\.venv\Scripts\python.exe panel_demo.py --present
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
 In VS Code, use **Terminal → Run Task** and select **Verify Phase 1 evidence**, **Replay panel beat** or **Run project tests** after creating the environment. On Linux or macOS, use `.venv/bin/python` and install a PyTorch build appropriate for the platform. The reference environment is Windows, Python 3.13 and PyTorch CPU 2.9.1.
+
+Start the presentation command before speaking. It loads the frozen checkpoint and checks the beat, then waits for Enter to compute the prediction. Omit `--present` for the original JSON output. Startup time includes importing PyTorch and reading files. The inference timings below measure the forward pass only.
 
 The [panel example](docs/phase1-offline-demo.md) replays an actual classification error. Record 101, sample 135299, has reference symbol A (group S). The five-epoch pilot CNN predicts N on a 2 × 216 input. Compare the output with the [saved prediction](evidence/panel_demo.json). The [record-100 teaching example](demo.py) uses MLII/V5 and verifies the bundled fixture against its pinned source checksums.
 
@@ -91,6 +93,7 @@ In the separate [eight-epoch clean control](docs/noise-training-followup.md), th
 
 | Material | Where to find it |
 |---|---|
+| Phase 2 additions | [Secondary 1D ResNet comparison and optional validation viewer](docs/phase1-plan.md#phase-2-comparisons-and-optional-viewer) |
 | Objective-by-objective evidence and expected outcomes | [Synopsis alignment](docs/phase1-alignment-review.md) |
 | Technical status, submission requirements and next steps | [Completion record](docs/phase1-completion.md) and [progress log](PROGRESS.md) |
 | Literature survey, source limitations and citation audit | [22-paper workbook](docs/ECG_Literature_Inventory_Day1.xlsx) |
