@@ -8,7 +8,7 @@ Each training beat independently has a 50% probability of noise. Its SNR is samp
 
 The clean eight-epoch arm separates the effect of a longer training budget from the effect of augmentation. The first three epochs with seed 20261127 must reproduce the original Windows validation metrics. The original three-epoch results and five-epoch pilot remain separate evidence.
 
-Zero dB is present in augmented training. These results therefore measure new noise draws on development patients at a familiar severity. They do not establish performance on unseen noise types or the reserved test patients. Six validation patients and two training seeds are a limited basis for generalization. The planned comparison requires all four models, both arms and both seeds. Only the clean control at seed 20261127 has a complete published set of eight-epoch results.
+Zero dB is present in augmented training. These results therefore measure new noise draws on development patients at a familiar severity. They do not establish performance on unseen noise types or the reserved test patients. Six validation patients and two training seeds are a limited basis for generalization. All four conditions have completed locally. This revision publishes the measured summary below. The first clean control has complete archived matrices here. The other three sets of matrices await synchronization.
 
 ## Completed clean-training control
 
@@ -22,6 +22,27 @@ The eight-epoch clean control at seed 20261127 selected the hybrid at epoch four
 | CNN–SSM | 4 | 0.3134 | 0.0612 |
 
 The hybrid correctly classified 716 of 989 clean V beats, up from 566 in the three-epoch comparison. Correct N predictions fell from 12,337 to 12,222, and correct S predictions fell from one to zero out of 291. Both checkpoints missed all 26 F and six Q beats. The gain in macro-F1 therefore came from improved V classification. At 0 dB, the eight-epoch selection still predicted S for 85.53% of beats on average, with only 2.08% S precision. Longer clean training left the main failure unresolved.
+
+## Equal-budget comparison
+
+All four architectures completed eight epochs per condition at training seeds 20261127 and 20261128. The Windows verification checked 16 clean matrices, 240 noisy matrices and the affected-beat files against the saved predictions. No reserved patient was scored.
+
+The table reports validation macro-F1. Each 0 dB result is the mean of three independent noise draws on the same 14,449 beats. The final columns average both seeds using the unrounded scores.
+
+| Model | Training | Seed 20261127 clean | 0 dB | Seed 20261128 clean | 0 dB | Mean clean | Mean 0 dB |
+|---|---|---:|---:|---:|---:|---:|---:|
+| CNN | Clean | 0.3197 | 0.2667 | 0.2889 | 0.2570 | 0.3043 | 0.2618 |
+| CNN | Augmented | 0.3195 | 0.3007 | 0.3007 | 0.2909 | 0.3101 | 0.2958 |
+| Selective SSM | Clean | 0.3077 | 0.1605 | 0.3291 | 0.1887 | 0.3190 | 0.1859 |
+| Selective SSM | Augmented | 0.3447 | 0.2590 | 0.3160 | 0.2661 | 0.3303 | 0.2626 |
+| Transformer | Clean | 0.3061 | 0.2287 | 0.3224 | 0.2343 | 0.3143 | 0.2315 |
+| Transformer | Augmented | 0.3079 | 0.2619 | 0.3308 | 0.2629 | 0.3194 | 0.2624 |
+| CNN–SSM | Clean | 0.3134 | 0.0612 | 0.3021 | 0.1948 | 0.3077 | 0.1280 |
+| CNN–SSM | Augmented | 0.3319 | 0.2858 | 0.3123 | 0.2891 | 0.3221 | 0.2874 |
+
+Noise exposure improved the hybrid at 0 dB for both seeds. The augmented CNN still scored higher at 0 dB for both seeds. On clean inputs the augmented selective SSM had the highest mean macro-F1. The augmented hybrid recognised only 3 and 2 of 291 clean S beats respectively, and missed all 26 F and six Q beats at each seed. Noise tolerance and minority-class recognition remain separate questions.
+
+The study reused the development patients. Training included the 0 dB severity, and evaluation used new synthetic noise draws. The results do not establish robustness to recorded disturbances or independent patient performance. The original three-epoch error audit remains a separate experiment.
 
 ## Check the published control
 

@@ -2,14 +2,14 @@
 
 ## 12 December 2026 — Current checkpoint
 
-The [17-page December progress report](docs/phase1-document-verification.md) and the two conference manuscripts ([Part 1](docs/paper-part-1.md) and [Part 2](docs/paper-part-2.md)) use the completed Phase 1 evidence at commit `b8c4acd`. The earlier 19-page review and 16-page report are historical. The latest Windows checks covered 54 tests and all 185 bundled assets.
+The [17-page December progress report](docs/phase1-document-verification.md) used the Phase 1 evidence at commit `b8c4acd`. The [Part 1](docs/paper-part-1.md) and [Part 2](docs/paper-part-2.md) manuscripts now include the follow-up below. The earlier 19-page review and 16-page report are historical. The latest Windows checks covered 54 tests and all 185 bundled assets.
 
 - The [Phase 2 plan](docs/phase1-plan.md#phase-2-comparisons-and-optional-viewer) adds a secondary compact 1D ResNet baseline and an optional viewer for paired validation beats. Neither is a measured Phase 1 result.
 - Run `python panel_demo.py --present` from the project environment to preload the model and press Enter for live prediction. The default JSON interface remains available. Both inputs reproduce the saved example, and the replay rejects a changed waveform.
 - The five-epoch CNN pilot supplies the live demonstration. It assigns 97.53% to N on record 101, sample 135299, whose reference class is S.
 - The matched three-epoch comparison supplies the original [supervisor error analysis](docs/development-comparison.md#supervisor-error-and-confidence-questions). Its beat file has 70,910 newly wrong observations across four models and three noise draws.
 - The [eight-epoch clean control](docs/noise-training-followup.md) is complete for seed 20261127. The original comparison and this control each have four clean and 60 noisy matrices. Recalculation from all 128 matrices agrees with the archived metrics.
-- The Phase 1 report stops at the clean control. The separate augmentation study requires complete results for both training arms at both seeds under the [fixed protocol](evidence/model-comparison/noise-training/protocol.json) before drawing any conclusion about augmentation. Preserve the six held-out patients for final evaluation.
+- The [two-seed follow-up](docs/noise-training-followup.md#equal-budget-comparison) has since finished. The Windows verification reconciled 16 clean matrices, 240 noise trials and the paired error data. The 18-page report and updated manuscript exports include these results. The earlier 17-page report stops at the first clean control. The remaining three runs’ raw matrices are awaiting synchronization. The six reserved patients remain unscored.
 
 ## Phase 1 evidence
 
@@ -20,7 +20,7 @@ The [17-page December progress report](docs/phase1-document-verification.md) and
 | Establish a patient-disjoint benchmark | [Pipeline](docs/day3-pipeline.md), [split manifest](evidence/split/mitbih_v1.csv) and [configuration](evidence/split/protocol.json) | The 40 eligible MLII/V1 records cover 39 patients. Train, validation and test contain 27, 6 and 6 patients. The manifest regenerates byte for byte. Development preprocessing produced 78,022 beats. |
 | Establish a development baseline | [CNN validation metrics](evidence/cnn/validation.json), [majority reference](evidence/majority/metrics.json) and [replay](evidence/error-audit/replay.json) | CNN macro-F1 was 0.3322 versus 0.1905 for always-N on the same 14,449 validation beats. The replay reproduced every confusion-matrix cell. |
 | Review prior work and document the methodology | [Literature inventory](docs/literature.csv), [synopsis citation audit](docs/synopsis-citations.csv), [Part 1](docs/paper-part-1.md) and [Part 2](docs/paper-part-2.md) | The inventory documents the evidence consulted for 22 papers. Part 2 adds the implemented pipeline, matched development comparison and synthetic-noise protocol. |
-| Verify the report and presentation review copies | [Document verification](docs/phase1-document-verification.md), [package checks](evidence/day9-package-verification.json) and [rehearsal guide](docs/phase1-panel-rehearsal.md) | The current progress report has 17 A4 pages. The earlier 19-page supervisor review and 14-slide presentation are separate files. |
+| Verify the report and presentation review copies | [Document verification](docs/phase1-document-verification.md), [package checks](evidence/day9-package-verification.json) and [rehearsal guide](docs/phase1-panel-rehearsal.md) | The full progress report has 18 A4 pages. The earlier 19-page supervisor review and 14-slide presentation are separate files. |
 | Reproduce a panel example offline | [Offline demo](docs/phase1-offline-demo.md) and [captured output](evidence/panel_demo.json) | The frozen CNN predicts N for reference sample 135299 of record 101, whose reference class is S. The slim and full caches reproduced the same output. |
 
 ## Matched development comparison

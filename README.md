@@ -87,7 +87,7 @@ if ($frozen -ne $rebuilt) { throw 'Regenerated split differs from the frozen man
 
 The optional supervisor error audit reuses the matched checkpoints: run `python audit_errors.py` after `python compare_models.py`. It records class-wise errors, exact clean-to-0 dB failures and paired confidence changes while checking the original confusion matrices. [Questions and measured answers](docs/development-comparison.md#supervisor-error-and-confidence-questions) · [Saved audit](evidence/error-audit/noise_errors.json) · [Affected beats](evidence/error-audit/zero_db_new_errors.csv.gz)
 
-In the separate [eight-epoch clean control](docs/noise-training-followup.md), the hybrid reached 0.3134 clean macro-F1 and 0.0612 at 0 dB. It missed all 291 clean S beats. The equal-budget comparison with noise-augmented training remains incomplete. The reserved patients remain unscored.
+In the separate [eight-epoch clean control](docs/noise-training-followup.md), the hybrid reached 0.3134 clean macro-F1 and 0.0612 at 0 dB. It missed all 291 clean S beats. Across both training seeds, the hybrid averaged 0.3077 on clean validation and 0.1280 at 0 dB after clean training. With synthetic noise augmentation the means were 0.3221 and 0.2874. The augmented CNN averaged 0.3101 and 0.2958 respectively. The reserved patients remain unscored.
 
 ## Project and panel materials
 
