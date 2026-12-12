@@ -9,8 +9,10 @@ From the folder containing `panel_demo.py`, use Python 3.13 and the CPU requirem
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements-cnn.txt
-.\.venv\Scripts\python panel_demo.py
+.\.venv\Scripts\python panel_demo.py --present
 ```
+
+Start this command before the demonstration. Wait for the ready prompt, explain the annotation, then press Enter. The model computes its prediction after the keypress. Expect group N for reference S and a 97.53% softmax score for N. The JSON mode remains available by omitting `--present`. If the input or weights fail their integrity checks, stop and check the files with `python verify_project_assets.py`.
 
 A fresh clone has the processed beat in `outputs/panel/record101.npz` and the saved checkpoint in `outputs/cnn/beat_cnn.pt`. Once dependencies are installed, the final command uses those local files. To reproduce the same output with the full prepared record in an existing checkout, pass `--record-file outputs/beats/validation/101.npz`. See `evidence/panel_demo.json` for a captured result. Runtime scores can differ slightly across CPU or package builds.
 

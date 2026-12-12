@@ -26,7 +26,7 @@ If the panel sets a shorter slot, keep the research question, the patient split,
 
 Use record 101 on slide 6. Start with sample 135299 and symbol A. The label maps to S. The crop runs from 135227 through 135442 inclusive. Point to the two rows for MLII and V1 and the input shape (2, 216). Explain that sample indices can be converted to seconds at 360 Hz. The earlier reference at 135105 is 0.539 seconds before the target, outside the start at −0.20 seconds. The CNN predicted N. Move to slide 8 to place that example in the 286 S-to-N errors.
 
-For the 60-second demonstration, run `python panel_demo.py` from the downloadable demonstration folder after installing the requirements. The [demo guide](phase1-offline-demo.md) walks through the logits and softmax scores.
+For the 60-second demonstration, start `python panel_demo.py --present` from the project root with the environment active. Wait for the prompt before starting the talk. On slide 6 press Enter and explain why the 97.53% score for N is a high-scoring error. The [demo guide](phase1-offline-demo.md) walks through the logits and softmax scores.
 
 Use the full development cache to verify the complete confusion matrix before rehearsal. With the saved model present, run this once from the checkout root:
 
@@ -49,5 +49,7 @@ The command replays the 14,449 validation beats and checks all cells against the
 **Why can Q have thousands of beats but weak evidence?** The strict cohort's Q group is concentrated in a few people. The six validation Q beats come from two people and carry the unclassifiable symbol. Paced-beat recall is unevaluable on this validation split. Cite symbol and patient support alongside beat counts.
 
 **What if the hybrid loses?** Report the matched results and their uncertainty. A CNN offering similar performance at lower inference cost is a useful finding. If inputs remain short, selective retention may have little additional information to use. Adding the preceding interval is a separate experiment because it changes the available context.
+
+**What would ResNet and a viewer add?** A small residual CNN tests a second convolutional design under the same patient split and compute measurements. The optional viewer would show the effect of noise on the same annotated validation beat. Both belong to the [Phase 2 plan](phase1-plan.md#phase-2-comparisons-and-optional-viewer).
 
 Each person should answer one question from outside their assigned section. Give the unit, denominator and source in the first 30 seconds, then state the limitation.

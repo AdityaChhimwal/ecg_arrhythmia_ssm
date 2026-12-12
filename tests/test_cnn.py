@@ -22,3 +22,39 @@ class BeatCNNTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "train and validation only"):
             load_development_fold(Path("."), [], "test")
+
+    def test_panel_replay_matches_full_record_and_expected_scores(self):
+        import json
+        from unittest.mock import patch
+
+        from panel_demo import presentation_result, replay_panel_beat
+
+        root = Path(__file__).resolve().parents[1]
+        args = (root / "outputs/cnn/beat_cnn.pt", root / "evidence/error-audit/replay.json")
+        with patch("builtins.input", return_value="") as prompt, patch("builtins.print"):
+            live = replay_panel_beat(root / "outputs/panel/record101.npz", *args, present=True)
+        prompt.assert_called_once()
+        full = replay_panel_beat(root / "outputs/beats/validation/101.npz", *args)
+        expected = json.loads((root / "evidence/panel_demo.json").read_text())
+        for result in (live, full):
+            for field in ("reference_symbol", "target_class", "predicted_class", "model_input_shape"):
+                self.assertEqual(result[field], expected[field])
+            for label, score in expected["softmax_scores"].items():
+                self.assertAlmostEqual(result["softmax_scores"][label], score, places=5)
+        self.assertIn("Incorrect", presentation_result(live))
+        self.assertIn("97.53%", presentation_result(live))
+
+    def test_panel_rejects_modified_waveform(self):
+        import tempfile
+        import numpy as np
+        from panel_demo import read_beat
+
+        root = Path(__file__).resolve().parents[1]
+        with np.load(root / "outputs/panel/record101.npz", allow_pickle=False) as source:
+            data = dict(source)
+        data["x"][0, 0, 0] += 1
+        with tempfile.TemporaryDirectory() as directory:
+            changed = Path(directory) / "changed.npz"
+            np.savez(changed, **data)
+            with self.assertRaisesRegex(ValueError, "frozen record"):
+                read_beat(changed)

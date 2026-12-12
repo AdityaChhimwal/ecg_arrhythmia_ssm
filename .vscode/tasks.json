@@ -24,7 +24,8 @@
         "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe"
       },
       "args": [
-        "panel_demo.py"
+        "panel_demo.py",
+        "--present"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
