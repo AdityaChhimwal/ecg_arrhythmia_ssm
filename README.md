@@ -96,7 +96,8 @@ In the separate [eight-epoch clean control](docs/noise-training-followup.md), th
 | Phase 2 additions | [Secondary 1D ResNet comparison and optional validation viewer](docs/phase1-plan.md#phase-2-comparisons-and-optional-viewer) |
 | Objective-by-objective evidence and expected outcomes | [Synopsis alignment](docs/phase1-alignment-review.md) |
 | Technical status, submission requirements and next steps | [Completion record](docs/phase1-completion.md) and [progress log](PROGRESS.md) |
-| Literature survey, source limitations and citation audit | [22-paper workbook](docs/ECG_Literature_Inventory_Day1.xlsx) |
+| Current literature and study comparisons | [18-source guide](docs/ECG_Reference_Guide.xlsx) and [source checks](docs/phase1-document-verification.md#reference-checks) |
+| Earlier background reading | [Day 1 inventory of 22 papers](docs/ECG_Literature_Inventory_Day1.xlsx) |
 | Manuscripts | [Part 1](docs/paper-part-1.md) and [Part 2 with methodology](docs/paper-part-2.md) |
 | Talk, demonstration and examiner questions | [Rehearsal guide](docs/phase1-panel-rehearsal.md) |
 | Progress report, editable papers and slides | [Edition guide](docs/phase1-document-verification.md) for the private academic files. The runnable project is included in this repository. |
