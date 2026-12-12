@@ -154,9 +154,9 @@ This focused audit replays the original Windows matched checkpoints at training 
 | Transformer | 2,636 | 3,347.7 | 2,127.3 | 14.11% | -28.02 |
 | CNN-SSM hybrid | 1,545 | 13,621.3 | 12,424.7 | 30.15% | -6.97 |
 
-The Transformer makes the most clean errors; the hybrid makes the most at 0 dB. N contributes the most clean errors in absolute counts because it dominates support. By missed fraction, Q is missed entirely by all four models. F is missed entirely except for two Transformer detections; S recall is only 0.34–2.41%. Read precision, recall and F1 together. The [audit JSON](../evidence/error-audit/noise_errors.json) contains per-class metrics and confusion matrices for every model and draw. The 18-page report gives the pilot confusion matrix in Table 5.2, clean misses in Table 5.6 and the paired comparison in Table 5.7. [Tables 5.8 and 5.9](noise-training-followup.md#equal-budget-comparison) cover the separate eight-epoch follow-up. Validation Q contains just six unclassifiable beats from two patients, unlike the mostly paced training Q group.
+The Transformer makes the most clean errors. The hybrid makes the most at 0 dB. N contributes the most clean errors in absolute counts because it dominates support. By missed fraction, Q is missed entirely by all four models. F is missed entirely except for two Transformer detections. S recall is only 0.34–2.41%. See the [class metrics and confusion matrices](#class-metrics-and-confusion-matrices) for all four models. The [audit JSON](../evidence/error-audit/noise_errors.json) contains per-class metrics and confusion matrices for every model and draw. The 18-page report gives the pilot confusion matrix in Table 5.2, clean misses in Table 5.6 and the paired comparison in Table 5.7. [Tables 5.8 and 5.9](noise-training-followup.md#equal-budget-comparison) cover the separate eight-epoch follow-up. Validation Q contains just six unclassifiable beats from two patients, unlike the mostly paced training Q group.
 
-The [compressed beat-level CSV](../evidence/error-audit/zero_db_new_errors.csv.gz) identifies every correct-clean/wrong-0 dB heartbeat by model, noise seed, record, patient, annotation sample and symbol. It also saves the clean and noisy maximum softmax scores. Each noisy column is the arithmetic mean of three draw-level values, including the percentage with a score increase. The file contains 70,910 model–draw–beat observations. A single heartbeat can occur under multiple draws and models.
+The [compressed beat-level CSV](../evidence/error-audit/zero_db_new_errors.csv.gz) identifies every correct-clean/wrong-0 dB heartbeat by model, noise seed, record, patient, annotation sample and symbol. It also saves the clean and noisy maximum softmax scores. The summary table above averages each noisy measure across the three draws, including the percentage with a score increase. Each CSV row describes one transition for one model and one draw. The file contains 70,910 model–draw–beat observations. A single heartbeat can occur under multiple draws and models.
 
 Mean scores among wrong predictions change from 73.34% to 82.85% for CNN, 71.12% to 49.06% for SSM, 56.64% to 51.80% for Transformer, and 73.72% to 85.45% for the hybrid. These are different error populations. The paired columns above answer whether the *same* formerly correct beat receives a higher score when it becomes wrong. Some do, while all four average paired changes are negative. Raw softmax scores are uncalibrated. The shipped five-epoch pilot replays the supervisor's S-to-N example at 97.53%, compared with the earlier quoted 97.59%; use the replayed value for this checkpoint.
 
@@ -171,3 +171,121 @@ python audit_errors.py
 ```
 
 This optional command writes `outputs/error-audit/noise_errors.json` and `zero_db_new_errors.csv.gz`. It audits clean and 0 dB only; the original noise sweep retains all five SNR levels. No retraining or held-out scoring occurs in the audit.
+
+## Class metrics and confusion matrices
+
+These tables cover the three-epoch Windows comparison in report Tables 5.4–5.7. Each model uses the same 14,449 validation beats. Expand a model to see its clean predictions and each of the three 0 dB draws. The draw labels are noise seeds.
+
+Each row gives the reference group. The five count columns are predicted groups. For example, the clean hybrid has 1 correct S prediction in 291 reference S beats. Recall divides the diagonal count by the row total. Precision divides it by the prediction column total within that condition. F1 is their harmonic mean. The [scoring convention](../evidence/error-audit/noise_errors.json) assigns zero when a denominator is zero. Scores are fractions rounded to four decimals.
+
+<details>
+<summary>CNN</summary>
+
+| Input | Actual | N | S | V | F | Q | Precision | Recall | F1 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Clean | N | 12,105 | 172 | 701 | 133 | 26 | 0.9645 | 0.9214 | 0.9425 |
+| Clean | S | 283 | 7 | 0 | 0 | 1 | 0.0368 | 0.0241 | 0.0291 |
+| Clean | V | 137 | 11 | 774 | 0 | 67 | 0.5226 | 0.7826 | 0.6267 |
+| Clean | F | 21 | 0 | 4 | 0 | 1 | 0.0000 | 0.0000 | 0.0000 |
+| Clean | Q | 4 | 0 | 2 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261201 | N | 10,837 | 103 | 2,176 | 1 | 20 | 0.9648 | 0.8249 | 0.8894 |
+| 20261201 | S | 251 | 6 | 34 | 0 | 0 | 0.0508 | 0.0206 | 0.0293 |
+| 20261201 | V | 123 | 9 | 846 | 0 | 11 | 0.2758 | 0.8554 | 0.4172 |
+| 20261201 | F | 18 | 0 | 8 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261201 | Q | 3 | 0 | 3 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261202 | N | 10,849 | 100 | 2,180 | 2 | 6 | 0.9651 | 0.8258 | 0.8901 |
+| 20261202 | S | 256 | 4 | 31 | 0 | 0 | 0.0364 | 0.0137 | 0.0200 |
+| 20261202 | V | 121 | 6 | 855 | 0 | 7 | 0.2773 | 0.8645 | 0.4199 |
+| 20261202 | F | 14 | 0 | 12 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261202 | Q | 1 | 0 | 5 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261203 | N | 10,871 | 105 | 2,148 | 0 | 13 | 0.9645 | 0.8275 | 0.8908 |
+| 20261203 | S | 248 | 5 | 38 | 0 | 0 | 0.0435 | 0.0172 | 0.0246 |
+| 20261203 | V | 133 | 5 | 844 | 0 | 7 | 0.2774 | 0.8534 | 0.4187 |
+| 20261203 | F | 17 | 0 | 9 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261203 | Q | 2 | 0 | 4 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+
+</details>
+
+<details>
+<summary>Selective SSM</summary>
+
+| Input | Actual | N | S | V | F | Q | Precision | Recall | F1 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Clean | N | 11,723 | 154 | 646 | 294 | 320 | 0.9576 | 0.8924 | 0.9238 |
+| Clean | S | 262 | 5 | 2 | 0 | 22 | 0.0286 | 0.0172 | 0.0215 |
+| Clean | V | 236 | 16 | 695 | 29 | 13 | 0.5133 | 0.7027 | 0.5933 |
+| Clean | F | 19 | 0 | 7 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| Clean | Q | 2 | 0 | 4 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261201 | N | 5,513 | 6,580 | 56 | 974 | 14 | 0.9137 | 0.4197 | 0.5751 |
+| 20261201 | S | 128 | 148 | 1 | 14 | 0 | 0.0207 | 0.5086 | 0.0399 |
+| 20261201 | V | 373 | 399 | 105 | 97 | 15 | 0.6402 | 0.1062 | 0.1821 |
+| 20261201 | F | 14 | 8 | 2 | 2 | 0 | 0.0018 | 0.0769 | 0.0036 |
+| 20261201 | Q | 6 | 0 | 0 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261202 | N | 5,501 | 6,545 | 58 | 1,029 | 4 | 0.9139 | 0.4187 | 0.5743 |
+| 20261202 | S | 129 | 151 | 1 | 10 | 0 | 0.0213 | 0.5189 | 0.0409 |
+| 20261202 | V | 376 | 376 | 117 | 99 | 21 | 0.6648 | 0.1183 | 0.2009 |
+| 20261202 | F | 9 | 14 | 0 | 3 | 0 | 0.0026 | 0.1154 | 0.0051 |
+| 20261202 | Q | 4 | 2 | 0 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261203 | N | 5,481 | 6,602 | 60 | 992 | 2 | 0.9108 | 0.4172 | 0.5723 |
+| 20261203 | S | 136 | 149 | 1 | 5 | 0 | 0.0208 | 0.5120 | 0.0401 |
+| 20261203 | V | 384 | 385 | 100 | 104 | 16 | 0.6098 | 0.1011 | 0.1735 |
+| 20261203 | F | 15 | 11 | 0 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261203 | Q | 2 | 1 | 3 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+
+</details>
+
+<details>
+<summary>Transformer</summary>
+
+| Input | Actual | N | S | V | F | Q | Precision | Recall | F1 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Clean | N | 11,130 | 8 | 490 | 1,167 | 342 | 0.9506 | 0.8472 | 0.8959 |
+| Clean | S | 284 | 1 | 4 | 2 | 0 | 0.1111 | 0.0034 | 0.0067 |
+| Clean | V | 279 | 0 | 680 | 0 | 30 | 0.5724 | 0.6876 | 0.6247 |
+| Clean | F | 16 | 0 | 8 | 2 | 0 | 0.0017 | 0.0769 | 0.0033 |
+| Clean | Q | 0 | 0 | 6 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261201 | N | 10,888 | 818 | 514 | 292 | 625 | 0.9255 | 0.8288 | 0.8745 |
+| 20261201 | S | 233 | 22 | 9 | 18 | 9 | 0.0237 | 0.0756 | 0.0361 |
+| 20261201 | V | 624 | 88 | 204 | 2 | 71 | 0.2768 | 0.2063 | 0.2364 |
+| 20261201 | F | 18 | 1 | 6 | 1 | 0 | 0.0032 | 0.0385 | 0.0059 |
+| 20261201 | Q | 2 | 0 | 4 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261202 | N | 10,867 | 873 | 505 | 290 | 602 | 0.9212 | 0.8272 | 0.8717 |
+| 20261202 | S | 232 | 24 | 5 | 20 | 10 | 0.0246 | 0.0825 | 0.0379 |
+| 20261202 | V | 678 | 77 | 186 | 0 | 48 | 0.2650 | 0.1881 | 0.2200 |
+| 20261202 | F | 18 | 3 | 3 | 1 | 1 | 0.0032 | 0.0385 | 0.0059 |
+| 20261202 | Q | 2 | 0 | 3 | 0 | 1 | 0.0015 | 0.1667 | 0.0030 |
+| 20261203 | N | 10,898 | 829 | 536 | 274 | 600 | 0.9225 | 0.8296 | 0.8736 |
+| 20261203 | S | 245 | 20 | 6 | 8 | 12 | 0.0214 | 0.0687 | 0.0327 |
+| 20261203 | V | 650 | 82 | 190 | 1 | 66 | 0.2578 | 0.1921 | 0.2202 |
+| 20261203 | F | 15 | 3 | 4 | 2 | 2 | 0.0070 | 0.0769 | 0.0129 |
+| 20261203 | Q | 5 | 0 | 1 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+
+</details>
+
+<details>
+<summary>CNN–SSM hybrid</summary>
+
+| Input | Actual | N | S | V | F | Q | Precision | Recall | F1 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Clean | N | 12,337 | 256 | 370 | 174 | 0 | 0.9450 | 0.9391 | 0.9420 |
+| Clean | S | 289 | 1 | 1 | 0 | 0 | 0.0039 | 0.0034 | 0.0036 |
+| Clean | V | 406 | 2 | 566 | 5 | 10 | 0.5983 | 0.5723 | 0.5850 |
+| Clean | F | 21 | 0 | 5 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| Clean | Q | 2 | 0 | 4 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261201 | N | 513 | 12,615 | 9 | 0 | 0 | 0.7371 | 0.0391 | 0.0742 |
+| 20261201 | S | 13 | 278 | 0 | 0 | 0 | 0.0203 | 0.9553 | 0.0397 |
+| 20261201 | V | 169 | 802 | 18 | 0 | 0 | 0.6667 | 0.0182 | 0.0354 |
+| 20261201 | F | 1 | 25 | 0 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261201 | Q | 0 | 6 | 0 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261202 | N | 522 | 12,608 | 7 | 0 | 0 | 0.7500 | 0.0397 | 0.0755 |
+| 20261202 | S | 8 | 283 | 0 | 0 | 0 | 0.0206 | 0.9725 | 0.0404 |
+| 20261202 | V | 164 | 801 | 24 | 0 | 0 | 0.7500 | 0.0243 | 0.0470 |
+| 20261202 | F | 1 | 24 | 1 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261202 | Q | 1 | 5 | 0 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261203 | N | 544 | 12,588 | 5 | 0 | 0 | 0.7640 | 0.0414 | 0.0786 |
+| 20261203 | S | 5 | 286 | 0 | 0 | 0 | 0.0209 | 0.9828 | 0.0408 |
+| 20261203 | V | 163 | 811 | 15 | 0 | 0 | 0.7500 | 0.0152 | 0.0297 |
+| 20261203 | F | 0 | 26 | 0 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+| 20261203 | Q | 0 | 6 | 0 | 0 | 0 | 0.0000 | 0.0000 | 0.0000 |
+
+</details>

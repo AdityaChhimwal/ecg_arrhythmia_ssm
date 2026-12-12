@@ -48,6 +48,10 @@ The command replays the 14,449 validation beats and checks all cells against the
 
 **Why can Q have thousands of beats but weak evidence?** The strict cohort's Q group is concentrated in a few people. The six validation Q beats come from two people and carry the unclassifiable symbol. Paced-beat recall is unevaluable on this validation split. Cite symbol and patient support alongside beat counts.
 
+**Did training with noise fix the hybrid?** In the three-epoch comparison the hybrid predicted S on 94.96% of beats at 0 dB. For the follow-up, compare both eight-epoch conditions in report Table 5.8. Over two seeds, mean 0 dB macro-F1 rose from 0.1280 to 0.2874. The augmented CNN still led at 0.2958. The augmented hybrid recognised only 3 and 2 of 291 clean S beats and missed all clean F and Q beats. Training included 0 dB. These are new noise draws on the same six validation patients. [Matched follow-up](noise-training-followup.md#equal-budget-comparison)
+
+**Does a wrong prediction mean higher confidence?** For the three-epoch hybrid, the maximum softmax score rose on 30.15% of newly wrong beats at 0 dB, but the mean paired change was −6.97 percentage points. The five-epoch pilot in the live demo is a different checkpoint. Its 97.53% score for N illustrates a single high-scoring error. [Paired analysis](development-comparison.md#supervisor-error-and-confidence-questions)
+
 **What if the hybrid loses?** Report the matched results and their uncertainty. A CNN offering similar performance at lower inference cost is a useful finding. If inputs remain short, selective retention may have little additional information to use. Adding the preceding interval is a separate experiment because it changes the available context.
 
 **What would ResNet and a viewer add?** A small residual CNN tests a second convolutional design under the same patient split and compute measurements. The optional viewer would show the effect of noise on the same annotated validation beat. Both belong to the [Phase 2 plan](phase1-plan.md#phase-2-comparisons-and-optional-viewer).
