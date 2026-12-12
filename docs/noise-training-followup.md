@@ -8,27 +8,58 @@ Each training beat independently has a 50% probability of noise. Its SNR is samp
 
 The clean eight-epoch arm separates the effect of a longer training budget from the effect of augmentation. The first three epochs with seed 20261127 must reproduce the original Windows validation metrics. The original three-epoch results and five-epoch pilot remain separate evidence.
 
-Zero dB is present in augmented training. These results therefore measure new noise draws on development patients at a familiar severity. They do not establish performance on unseen noise types or the reserved test patients. Six validation patients and two training seeds are a limited basis for generalization. All models, both arms and both seeds are reported; a hybrid win is not assumed.
+Zero dB is present in augmented training. These results therefore measure new noise draws on development patients at a familiar severity. They do not establish performance on unseen noise types or the reserved test patients. Six validation patients and two training seeds are a limited basis for generalization. The planned comparison requires all four models, both arms and both seeds. Only the clean control at seed 20261127 has a complete published set of eight-epoch results.
 
 ## Completed clean-training control
 
 The eight-epoch clean control at seed 20261127 selected the hybrid at epoch four. Clean macro-F1 was 0.3134 and mean 0 dB macro-F1 was 0.0612. The corresponding three-epoch values were 0.3061 and 0.0308. Extra clean training improved both scores in this run, but severe sensitivity to noise persisted. [Eight-epoch clean evidence](../evidence/model-comparison/noise-training/20261127-clean/validation.json) and [noise trials](../evidence/model-comparison/noise-training/20261127-clean/noise_validation.json).
 
-## Reproduce
+| Model | Selected epoch | Clean macro-F1 | Mean macro-F1 at 0 dB |
+|---|---:|---:|---:|
+| CNN | 1 | 0.3197 | 0.2667 |
+| Selective SSM | 7 | 0.3089 | 0.1831 |
+| Transformer | 1 | 0.3061 | 0.2287 |
+| CNN–SSM | 4 | 0.3134 | 0.0612 |
 
-Use the existing environment and development cache, from the project root. These commands run the fixed arms without touching the original evidence.
+The hybrid correctly classified 716 of 989 clean V beats, up from 566 in the three-epoch comparison. Correct N predictions fell from 12,337 to 12,222, and correct S predictions fell from one to zero out of 291. Both checkpoints missed all 26 F and six Q beats. The gain in macro-F1 therefore came from improved V classification. At 0 dB, the eight-epoch selection still predicted S for 85.53% of beats on average, with only 2.08% S precision. Longer clean training left the main failure unresolved.
+
+## Check the published control
+
+This command audits the saved results without training. Run it from the repository root.
 
 ```powershell
+py -3.13 verify_phase1_evidence.py --audit-run evidence/model-comparison/noise-training/20261127-clean
+```
+
+## Reproduce
+
+Use the Windows environment in the [README](../README.md) and the bundled development cache. This example uses a fresh directory so that an interrupted run in `outputs/training-followup` remains available for recovery. Each command checks its exit code before the next stage.
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+$root = "outputs/followup-reproduction"
+if (Test-Path $root) { throw "Select a fresh output directory to preserve existing runs." }
 foreach ($seed in 20261127, 20261128) {
-    python compare_models.py --epochs 8 --seed $seed --output "outputs/training-followup/$seed-clean/validation.json"
-    python compare_models.py --epochs 8 --seed $seed --noise-augmentation --output "outputs/training-followup/$seed-noise/validation.json"
     foreach ($arm in 'clean', 'noise') {
-        $run = "outputs/training-followup/$seed-$arm"
-        python evaluate_noise.py --reference "$run/validation.json" --checkpoints $run --output "$run/noise_validation.json"
-        python verify_phase1_evidence.py --audit-run $run
-        python audit_errors.py --reference "$run/validation.json" --noise-reference "$run/noise_validation.json" --checkpoints $run --out "$run/error-audit"
+        $run = "$root/$seed-$arm"
+        $extra = @()
+        if ($arm -eq 'noise') { $extra = @('--noise-augmentation') }
+        & $python compare_models.py --epochs 8 --seed $seed --output "$run/validation.json" @extra
+        if ($LASTEXITCODE -ne 0) { throw "Training failed for $run" }
+        & $python evaluate_noise.py --reference "$run/validation.json" --checkpoints $run --output "$run/noise_validation.json"
+        if ($LASTEXITCODE -ne 0) { throw "Noise evaluation failed for $run" }
+        & $python verify_phase1_evidence.py --audit-run $run
+        if ($LASTEXITCODE -ne 0) { throw "Evidence check failed for $run" }
+        & $python audit_errors.py --reference "$run/validation.json" --noise-reference "$run/noise_validation.json" --checkpoints $run --out "$run/error-audit"
+        if ($LASTEXITCODE -ne 0) { throw "Error replay failed for $run" }
     }
 }
 ```
 
-After reproduction, compare one run with its own archived arm using `verify_phase1_evidence.py --audit-run evidence/model-comparison/noise-training/20261127-noise --compare-run outputs/training-followup/20261127-noise`. The verifier checks the augmentation recipe when enabled, as well as the split, class supports, selection, checkpoint links and every clean/noise matrix.
+Compare the regenerated clean control with its archived counterpart in the same environment.
+
+```powershell
+.\.venv\Scripts\python.exe verify_phase1_evidence.py --audit-run evidence/model-comparison/noise-training/20261127-clean --compare-run outputs/followup-reproduction/20261127-clean
+```
+
+A partial training log alone cannot reproduce a checkpoint. When recovering a run, preserve the partial JSON and weight files together. Verify the seed, arm, manifest, training settings and checkpoint hashes before reusing completed models. An unfinished model needs to restart from its original seed if no optimizer and random-generator state was saved.

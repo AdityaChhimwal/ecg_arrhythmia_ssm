@@ -18,14 +18,14 @@ A fresh clone has the processed beat in `outputs/panel/record101.npz` and the sa
 
 1. The program selects sample **135299** from validation record **101**. The supplied beat annotation is **A**, which maps to group **S**. The sample rate is 360 Hz, and the model sees MLII and V1.
 2. The crop is **[135227, 135443)**. Subtract the endpoints to get 216 samples per lead, a 0.60 s window. The annotation is 72 samples from the start. The program adds a batch dimension to make **[1, 2, 216]**.
-3. The frozen CNN returns one logit per group. The largest logit is **3.1511 for N**. Softmax preserves the order of the logits and assigns **0.9753** to N and **0.0227** to S. These are per-example model scores. Calibration would need to be measured separately over many predictions.
+3. The frozen CNN returns one logit per group. The largest logit is **3.1511 for N**. Softmax preserves the order of the logits and assigns **0.9753** (97.53%) to N and **0.0227** to S. These are per-example model scores. Calibration would need to be measured separately over many predictions.
 4. The predicted group **N** and reference group **S** put this example in row S and column N of the validation confusion matrix. The previous reference at 135105 is 194 samples, or 0.539 s, before the target. The input starts just 0.20 s before the target. Supplying the preceding interval would add an input feature and belongs in a separate controlled experiment.
 
 If there is no time for the terminal run, use slide 6 and the captured JSON to walk through the same prediction. The validation replay still uses all 14,449 beats and verifies all 25 confusion cells.
 
 ## Read the closest comparator's abstract
 
-The IEEE IDAP 2026 authors report a patient-wise MIT-BIH evaluation with four AAMI groups. Their CNN+BiLSTM scores 0.4320 macro-F1 and 87.84% accuracy. Their CNN–Mamba scores 0.3718 macro-F1 and 85.91% accuracy. The observed gap is 0.0602 macro-F1 and 1.93 accuracy points in favor of the CNN+BiLSTM. The reported inference speed and parameter reductions use the paper's CNN baseline as the comparator. These refer to different comparisons. The exact lead pair, partition membership, four labels, hardware and byline remain to be checked from the full paper. [IEEE publisher abstract](https://ieeexplore.ieee.org/abstract/document/11727958/)
+Ozturk and Cetintas (IEEE IDAP 2026) report a patient-wise MIT-BIH evaluation with four AAMI groups. Their CNN+BiLSTM scores 0.4320 macro-F1 and 87.84% accuracy. Their CNN–Mamba scores 0.3718 macro-F1 and 85.91% accuracy. The observed gap is 0.0602 macro-F1 and 1.93 accuracy points in favor of the CNN+BiLSTM. The reported inference speed and parameter reductions use the paper's CNN baseline as the comparator. These refer to different comparisons. The publisher lists both authors. The exact lead pair, partition membership, four labels and hardware still require full-text verification. [IEEE publisher abstract](https://ieeexplore.ieee.org/abstract/document/11727958/)
 
 Viva prompt. If the CNN wins our held-out comparison on cost and matches predictive quality, explain what would still make the hybrid worth considering.
 

@@ -85,7 +85,7 @@ if ($frozen -ne $rebuilt) { throw 'Regenerated split differs from the frozen man
 
 The optional supervisor error audit reuses the matched checkpoints: run `python audit_errors.py` after `python compare_models.py`. It records class-wise errors, exact clean-to-0 dB failures and paired confidence changes while checking the original confusion matrices. [Questions and measured answers](docs/development-comparison.md#supervisor-error-and-confidence-questions) · [Saved audit](evidence/error-audit/noise_errors.json) · [Affected beats](evidence/error-audit/zero_db_new_errors.csv.gz)
 
-The [eight-epoch control and training protocol](docs/noise-training-followup.md) describe the follow-up to the hybrid’s loss of performance at 0 dB.
+In the separate [eight-epoch clean control](docs/noise-training-followup.md), the hybrid reached 0.3134 clean macro-F1 and 0.0612 at 0 dB. It missed all 291 clean S beats. The equal-budget comparison with noise-augmented training remains incomplete. The reserved patients remain unscored.
 
 ## Project and panel materials
 
@@ -96,5 +96,5 @@ The [eight-epoch control and training protocol](docs/noise-training-followup.md)
 | Literature survey, source limitations and citation audit | [22-paper workbook](docs/ECG_Literature_Inventory_Day1.xlsx) |
 | Manuscripts | [Part 1](docs/paper-part-1.md) and [Part 2 with methodology](docs/paper-part-2.md) |
 | Talk, demonstration and examiner questions | [Rehearsal guide](docs/phase1-panel-rehearsal.md) |
-| Report, editable papers, slides, PDF backups and runnable project | Private panel ZIP distributed to the team |
+| Progress report, editable papers and slides | [Edition guide](docs/phase1-document-verification.md) for the private academic files. The runnable project is included in this repository. |
 | Primary dataset and teaching fixture | [MIT-BIH v1.0.0](https://physionet.org/content/mitdb/1.0.0/) and [WFDB sample files](https://github.com/bemoody/wfdb/tree/de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1/data) |
