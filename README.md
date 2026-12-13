@@ -1,8 +1,8 @@
 # State Space Model and ECG Based Arrhythmia Classification
 
-This B.Tech project compares four lightweight classifiers on the same annotated heartbeats from unseen patients. The inputs are MLII and V1 waveforms cropped around a reference beat. The output is one of five groups (N, S, V, F, Q).
+This B.Tech project compares four lightweight classifiers on the same annotated validation beats from six people excluded from training. The inputs are MLII and V1 waveforms cropped around a reference beat. The output is one of five groups (N, S, V, F, Q).
 
-## Clone the complete runnable project
+## Run from a fresh clone
 
 The repository includes all 48 raw MIT-BIH recordings (waveforms, headers and annotations), the frozen train/validation beat arrays, the five-epoch pilot CNN checkpoint and both demonstration inputs. The bundled assets total about 230 MB. A normal clone downloads the actual files; Git LFS and a separate panel ZIP are not required for running the project.
 
@@ -47,7 +47,7 @@ In VS Code, use **Terminal → Run Task** and select **Verify Phase 1 evidence**
 
 Start the presentation command before speaking. It loads the frozen checkpoint and checks the beat, then waits for Enter to compute the prediction. Omit `--present` for the original JSON output. Startup time includes importing PyTorch and reading files. The inference timings below measure the forward pass only.
 
-The [panel example](docs/phase1-offline-demo.md) replays an actual classification error. Record 101, sample 135299, has reference symbol A (group S). The five-epoch pilot CNN predicts N on a 2 × 216 input. Compare the output with the [saved prediction](evidence/panel_demo.json). The [record-100 teaching example](demo.py) uses MLII/V5 and verifies the bundled fixture against its pinned source checksums.
+The [panel example](docs/phase1-panel-rehearsal.md#offline-demonstration) replays an actual classification error. Record 101, sample 135299, has reference symbol A (group S). The five-epoch pilot CNN predicts N on a 2 × 216 input. Compare the output with the [saved prediction](evidence/panel_demo.json). The [record-100 teaching example](demo.py) uses MLII/V5 and verifies the bundled fixture against its pinned source checksums.
 
 ## Phase 1 findings
 
@@ -66,39 +66,44 @@ The table uses training seed `20261127`. A second Linux seed changed the clean a
 
 ## Reproduce the development pipeline
 
-After installing the CPU requirements above, run the commands below from the project root. The raw corpus and development caches are already bundled. The download command is optional and restores files from PhysioNet. The audit covers the full MIT-BIH corpus. Preprocessing, training and scoring use only the training and validation patients in the frozen manifest. The regenerated audit and split go to `outputs/`, where you can check them against the versioned evidence.
+Use the prepared environment from the repository root. The live demo above needs no training. These optional commands start new runs under `outputs/reproduction` and leave the bundled pilot, data and reference scores intact. The audit reads all 48 recording headers and annotations. Training and validation use only the development patients.
 
 ```powershell
-.\.venv\Scripts\python.exe download_mitbih.py
-.\.venv\Scripts\python.exe audit_mitbih.py
-.\.venv\Scripts\python.exe split_mitbih.py --audit outputs/audit --out outputs/split
+$python = ".\.venv\Scripts\python.exe"
+$run = "outputs/reproduction"
+if (Test-Path $run) { throw "Choose a fresh output directory to keep previous runs." }
+function Invoke-EcgStep {
+    & $python @args
+    if ($LASTEXITCODE -ne 0) { throw "ECG step failed. Check the output above." }
+}
+Invoke-EcgStep audit_mitbih.py --out "$run/audit"
+Invoke-EcgStep split_mitbih.py --audit "$run/audit" --out "$run/split"
 $frozen = (Get-FileHash evidence/split/mitbih_v1.csv).Hash
-$rebuilt = (Get-FileHash outputs/split/mitbih_v1.csv).Hash
-if ($frozen -ne $rebuilt) { throw 'Regenerated split differs from the frozen manifest' }
-.\.venv\Scripts\python.exe preprocess_mitbih.py
-.\.venv\Scripts\python.exe majority_baseline.py --out outputs/majority
-.\.venv\Scripts\python.exe train_cnn.py --epochs 5
-.\.venv\Scripts\python.exe audit_validation_errors.py
-.\.venv\Scripts\python.exe compare_models.py
-.\.venv\Scripts\python.exe evaluate_noise.py
+$rebuilt = (Get-FileHash "$run/split/mitbih_v1.csv").Hash
+if ($frozen -ne $rebuilt) { throw "Regenerated split differs from the frozen manifest." }
+Invoke-EcgStep preprocess_mitbih.py --out "$run/beats"
+Invoke-EcgStep majority_baseline.py --cache "$run/beats" --out "$run/majority"
+Invoke-EcgStep train_cnn.py --cache "$run/beats" --output "$run/cnn" --evidence "$run/cnn/evidence" --epochs 5
+Invoke-EcgStep audit_validation_errors.py --cache "$run/beats" --checkpoint "$run/cnn/beat_cnn.pt" --reference "$run/cnn/evidence/confusion.csv" --output "$run/pilot-audit"
+$models = "$run/model-comparison"
+Invoke-EcgStep compare_models.py --cache "$run/beats" --output "$models/validation.json"
+Invoke-EcgStep evaluate_noise.py --cache "$run/beats" --reference "$models/validation.json" --checkpoints $models --output "$models/noise_validation.json"
+Invoke-EcgStep audit_errors.py --cache "$run/beats" --reference "$models/validation.json" --noise-reference "$models/noise_validation.json" --checkpoints $models --out "$run/error-audit"
 ```
 
-`data/` holds raw inputs. `outputs/` holds local caches, weights and runs. `evidence/` contains the versioned audit tables, split, confusion matrices and performance measurements. `tests/` covers decoding, preprocessing, leakage checks, model gradients, paired perturbations and result verification.
-
-The optional supervisor error audit reuses the matched checkpoints: run `python audit_errors.py` after `python compare_models.py`. It records class-wise errors, exact clean-to-0 dB failures and paired confidence changes while checking the original confusion matrices. [Questions and measured answers](docs/development-comparison.md#supervisor-error-and-confidence-questions) · [Saved audit](evidence/error-audit/noise_errors.json) · [Affected beats](evidence/error-audit/zero_db_new_errors.csv.gz)
+The final command checks class-wise errors, clean-to-noisy changes at 0 dB and confidence changes against the matrices for the newly trained models. [Supervisor questions and measured answers](docs/development-comparison.md#supervisor-error-and-confidence-questions) · [Saved audit](evidence/error-audit/noise_errors.json) · [Affected beats](evidence/error-audit/zero_db_new_errors.csv.gz)
 
 In the separate [eight-epoch clean control](docs/noise-training-followup.md), the hybrid reached 0.3134 clean macro-F1 and 0.0612 at 0 dB. It missed all 291 clean S beats. Across both training seeds, the hybrid averaged 0.3077 on clean validation and 0.1280 at 0 dB after clean training. With synthetic noise augmentation the means were 0.3221 and 0.2874. The augmented CNN averaged 0.3101 and 0.2958 respectively. The reserved patients remain unscored.
 
-## Project and panel materials
+## Project documents
 
-| Material | Where to find it |
+| Question | Evidence |
 |---|---|
-| Phase 2 additions | [Secondary 1D ResNet comparison and optional validation viewer](docs/phase1-plan.md#phase-2-comparisons-and-optional-viewer) |
-| Objective-by-objective evidence and expected outcomes | [Synopsis alignment](docs/phase1-alignment-review.md) |
-| Technical status, submission requirements and next steps | [Completion record](docs/phase1-completion.md) and [progress log](PROGRESS.md) |
-| Current literature and study comparisons | [18-source guide](docs/ECG_Reference_Guide.xlsx) and [source checks](docs/phase1-document-verification.md#reference-checks) |
-| Earlier background reading | [Day 1 inventory of 22 papers](docs/ECG_Literature_Inventory_Day1.xlsx) |
-| Manuscripts | [Part 1](docs/paper-part-1.md) and [Part 2 with methodology](docs/paper-part-2.md) |
-| Talk, demonstration and examiner questions | [Rehearsal guide](docs/phase1-panel-rehearsal.md) |
-| Progress report, editable papers and slides | [Edition guide](docs/phase1-document-verification.md) for the private academic files. The runnable project is included in this repository. |
-| Primary dataset and teaching fixture | [MIT-BIH v1.0.0](https://physionet.org/content/mitdb/1.0.0/) and [WFDB sample files](https://github.com/bemoody/wfdb/tree/de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1/data) |
+| What did Phase 1 achieve? | [Objectives, assumptions and Phase 2 plan](docs/phase1-alignment-review.md) |
+| Where are the model results? | [Four-model comparison and confusion matrices](docs/development-comparison.md) and [two-seed follow-up](docs/noise-training-followup.md) |
+| How do I present the live example? | [Demo and viva guide](docs/phase1-panel-rehearsal.md#offline-demonstration) |
+| Which research supports the study? | [Reference workbook](docs/ECG_Reference_Guide.xlsx) and [source checks](docs/phase1-document-verification.md#reference-checks) |
+| Where are the manuscripts? | [Part 1](docs/paper-part-1.md) and [Part 2 with methodology](docs/paper-part-2.md) |
+| How do I verify the release? | [Project checkpoint](PROGRESS.md), [data attribution](data/README.md) and [asset manifest](project-assets.json) |
+
+The university copies contain student identifiers and are kept outside version control. The public project includes the pilot checkpoint and the comparison evidence. Recreating comparison weights requires training. For the live demonstration, use the bundled pilot without retraining.

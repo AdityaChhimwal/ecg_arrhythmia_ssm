@@ -10,13 +10,11 @@
 | Panel presentation | The PDF mirrors the 14-slide PowerPoint. Slide 6 traces the record-101 error, slides 7–8 report the five-epoch pilot, and slides 9–10 report the matched three-epoch study. All slides have speaker notes in the editable deck. |
 | Submission | Print the report single-sided on A4 bond paper, collect signatures and spiral-bind it. The speaking notes specify a rehearsal budget. Record the actual time after the team presents together. |
 
-The December report revised on 13 December supersedes the 20-page progress report. The 19-page supervisor review and the earlier 16-, 17- and 18-page versions are archived. The current progress report keeps the original seven chapters. [Class metrics and confusion matrices](development-comparison.md#supervisor-error-and-confidence-questions) and the [beat-level file](../evidence/error-audit/zero_db_new_errors.csv.gz) provide the full supporting detail. The slides cover the original comparison. Use the [separate control results](noise-training-followup.md) for questions about longer training.
-
-The historical [recovery builder](../tools/build_supervisor_review.py) rebuilds the earlier appendix-based supervisor copy from the original rehearsal archive. The December panel edition integrates the measured comparison into the report and speaking slides.
+The [model tables](development-comparison.md#class-metrics-and-confusion-matrices) and [beat-level changes](../evidence/error-audit/zero_db_new_errors.csv.gz) support Chapter 5. Table 5.4 gives means and sample standard deviations over two seeds. [Both seed results](noise-training-followup.md#equal-budget-comparison) are available for each condition. Slides cover the original comparison. The 18-page report is the current academic record.
 
 ## Reference checks
 
-The [reference guide](ECG_Reference_Guide.xlsx) follows the numbering of the December report and both manuscripts. The Comparison sheet starts with the closest studies. The Sources sheet gives the title, publication, link and evidence checked for each entry. The [earlier reading list](literature.csv) is a separate inventory.
+The [reference guide](ECG_Reference_Guide.xlsx) follows the numbering of the December report and both manuscripts. The Comparison sheet starts with the closest studies. The Sources sheet gives the title, publication, link and evidence checked for each entry.
 
 Twelve of the 18 sources have publication or issue dates in 2024–2026. The six older sources document the data, beat classification methods, residual network precedent and noise protocol. The year shown for a journal paper is the issue year where available. The Mamba paper uses its 2024 conference year. Reference [13] is a preprint.
 

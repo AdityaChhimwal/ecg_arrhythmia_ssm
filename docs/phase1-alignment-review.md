@@ -1,43 +1,51 @@
-# Phase 1 alignment review
+# Phase 1 progress against the proposal
 
-This review aligns the demonstrated work with the project's synopsis and academic deliverables.
+The study asks whether a convolutional front end followed by a Mamba-style state space block improves five-group heartbeat classification enough to justify its CPU cost. The source of each result is a saved development run. The six reserved patients have no performance scores.
 
-## Core objectives in synopsis §3.3
+## Objectives
 
-| Objective | Phase 1 status |
-|---|---|
-| 1. Reproducible patient-independent MIT-BIH pipeline | Complete for the fixed cohort. The audit, preprocessing and frozen split are verified. |
-| 2. Develop and compare four lightweight models | The matched development validation comparison is complete. Independent held-out scoring, ablations and optimized-backend verification are open. |
-| 3. Robustness, generalization and efficiency | Partial. The development comparison measures parameter count, weight bytes and CPU inference timing. The paired synthetic-noise development sweep is measured. Recorded acquisition noise and conditional INCART evaluation are open. |
+| Proposal objective | Status | Evidence |
+|---|---|---|
+| 1. Build a reproducible two-lead pipeline with separate patients | Complete for the selected cohort | [Recording audit](../evidence/audit/records.csv), [patient split](../evidence/split/mitbih_v1.csv) and [preprocessing](../preprocess_mitbih.py) |
+| 2. Compare four lightweight models on the same inputs | Implemented and compared on validation | [Model definitions](../beat_models.py), [four-model comparison](development-comparison.md) and [class results](development-comparison.md#class-metrics-and-confusion-matrices) |
+| 3. Assess robustness, efficiency and transfer | Partial | [Synthetic noise](../evidence/model-comparison/noise_validation.json), [second experiment](noise-training-followup.md) and [model size and CPU time](../evidence/model-comparison/validation.json). Recorded artefacts and external evaluation remain open. |
 
-| Requirement | Status and evidence |
-|---|---|
-| Synopsis p. 10, §3.2. Two-lead, five-class patient-independent investigation | The [manifest](../evidence/split/mitbih_v1.csv) fixes 39 grouped patients across 40 MLII/V1 records. The held-out scores remain pending. Each validity claim refers to the tested cohort. |
-| Synopsis pp. 11–12, §§4.1–4.3. Audit, named lead selection, beat windows and split | [Audit](day2-audit.md) and [pipeline](day3-pipeline.md) document 94,142 eligible strict-cohort beats, 27/6/6 patients, 360 Hz, offline filtering and the 216-sample crop. The Phase 1 teaching fixture uses record 100 and V5. The model uses MLII/V1. |
-| Synopsis p. 11, Table 4.1. Five-class mapping | The working table prints f and Q in the final row while naming paced beats. The [implementation](../audit_mitbih.py) includes the WFDB paced symbol /, documented in the symbol audit and Methods. The primary development cohort retains paced records. Confirm this scope with the supervisor before the final comparison. |
-| Synopsis p. 15, §§4.5–4.6. Four models and training protocol | The four models have a [matched three-epoch validation comparison](development-comparison.md) with common training-class weights, minibatch order and checkpoint selection. The [eight-epoch comparison](noise-training-followup.md) covers two training seeds with and without synthetic augmentation. Ablations and independent held-out evaluation remain open. |
-| Synopsis pp. 15–16, §§4.6–4.7. Robustness, external transfer and cost | [Matched validation evidence](../evidence/model-comparison/validation.json) includes CPU latency, weight size and trainable parameters. The [paired synthetic sweep](../evidence/model-comparison/noise_validation.json) covers four models, five SNRs and three draws. Recorded artifacts, conditional INCART evaluation and optimized-backend verification remain open. |
-| Literature and gap | The [inventory](literature.csv) records source versions. The [closest published abstract](https://ieeexplore.ieee.org/abstract/document/11727958/) already reports a four-class patient-wise MIT-BIH hybrid and competing models. The project tests the hybrid in a specified five-class MLII/V1 comparison. The publisher byline is verified as Sevda Ozturk and Dilber Cetintas. Full text and exact comparison details remain open. |
-| College progress report, template pp. 1–4 and formatting guidelines items 1–7 | The distributed draft includes the original template emblem, verified team details, signature lines, table of contents, seven chapters, abstract and sequential references. The current December 2026 proof has 18 A4 pages. Section 3.4 maps the expected outcomes, Chapter 5 presents the pilot, matched comparison, paired errors and two-seed follow-up. Chapter 6 adds a [secondary 1D ResNet and optional local viewer](phase1-plan.md#phase-2-comparisons-and-optional-viewer) to the Phase 2 plan. Chapter 7 discusses the limits of the comparison. |
-| Research paper Parts 1 and 2 | [Part 1](paper-part-1.md) Introduction and Literature Survey were retained. [Part 2](paper-part-2.md) adds Methodology in the supplied A4 template. The Part 1 and Part 2 proofs have two and three pages respectively. |
-| College presentation and viva | The review copies include a 14-slide deck, speaker notes and a PDF backup. The timed team run remains pending. The current [worked lesson](day5-validation-errors.md) supports the reference-beat demonstration and the minority-class discussion. |
+## Five proposed outcomes
 
-## What the numbers support
+| Outcome | Phase 1 evidence | Status |
+|---|---|---|
+| 1. Repeatable data preparation | Checksums, exclusions, signal processing and patient assignments are recorded. | Complete for this cohort |
+| 2. Hybrid and three baselines | CNN, selective SSM, Transformer and CNN–SSM share the same input shape, weights for the loss and selection rule. | Complete for development |
+| 3. Class and noise analysis | Class scores, error counts and five synthetic noise levels are available. Recorded noise and independent scoring remain. | Partial |
+| 4. Efficiency and transfer | Trainable parameters, saved weight size and CPU time are measured. INCART depends on compatible leads, labels and patient support. | Partial |
+| 5. Final model comparison | Validation favoured the CNN in the initial run. Model choices and comparison criteria need to be fixed before testing. | Pending |
 
-The compact CNN achieved 0.3322 validation macro-F1 versus 0.1905 for the always-N reference on the same 14,449 beats from six patients. Accuracy moved from 90.92% to 90.72%. The primary metric improved mainly through 769 correct V predictions out of 989. The CNN recovered four S beats, zero F beats and zero Q beats. Those results identify where the pipeline needs comparison and error analysis. The reported numbers measure two predictors on one development split.
+## Data and assumptions
 
-The closest paper's abstract reports CNN+BiLSTM macro-F1 of 0.4320 and CNN+Mamba macro-F1 of 0.3718. The abstract reports a latency advantage for its hybrid over its CNN. This directly motivates treating quality and speed as different outcomes. The exact lead pair, partition membership, label support and device are required before making a numerical comparison with this project.
+- We checked [48 recordings](../evidence/audit/records.csv) and retained 40 with MLII and V1 from 39 patients. We use lead names to order the channels. The teaching excerpt with V5 in record 100 is outside this comparison.
+- The source annotation gives the beat location. Only waveform samples enter the classifier. The study does not test automatic beat detection.
+- [Symbol mapping](../audit_mitbih.py) includes the paced symbol `/` alongside `f` and `Q` in group Q. This makes the paced category in the synopsis explicit. Nonbeat events and incomplete windows are excluded. [Symbol counts](../evidence/audit/symbols.csv)
+- The split used label counts and [prespecified constraints](../evidence/split/protocol.json). Records 201 and 202 belong to one person. Both are reserved. Record 217 supplies the paced-fusion examples and is in training. Validation Q contains six unclassifiable beats from two people. Performance on paced beats cannot be estimated from these six examples. [Support](../evidence/split/support.csv)
+- Training, validation and test contain 63,573, 14,449 and 16,120 eligible beats from 27, six and six patients. Test labels serve only to document the split. The released development arrays contain training and validation inputs.
+- The offline Butterworth filter runs forward and backward at 0.5–40 Hz. For a mark at sample s, the crop starts at s − 72 and ends at s + 143. Each lead is centred and scaled within its own 216-sample window. This is 0.60 seconds at 360 Hz. [Processing settings](../outputs/beats/protocol.json)
 
-## Freeze decisions before final testing
+## How to read the results
 
-Resolve whether the paced cohort is the primary target, finalize the architecture and matched compute budgets, and define what magnitude of gain is sufficient for the extra cost. Preserve the existing split for the reported development runs. Use the same class-support convention and disclose supporting patients and source symbols in the final evaluation.
+| Question | Relevant comparison | Report |
+|---|---|---|
+| Can high accuracy hide missed beats? | The five-epoch pilot CNN against always predicting N. The pilot checkpoint was selected at epoch 1. | Tables 5.1–5.2 and Fig. 5.1 |
+| Did the hybrid outperform the CNN? | Four models trained for three epochs, with the same validation patients and matched noise draws. | Table 5.3 |
+| Did noise training help the hybrid? | Clean training versus training with noise, with an eight-epoch budget in both conditions and two training seeds. | Table 5.4 |
 
-## Expected outcomes in synopsis §6
+The three-epoch comparison gave the CNN the highest clean macro-F1 and shortest median prediction time. The hybrid made fewer total clean errors but missed 290 of 291 S beats. A change in the pooling and prediction head accompanies the state space block. These timings describe the complete implementations.
 
-| Outcome | Status at the development checkpoint |
-|---|---|
-| Reproducible ECG dataset pipeline | Complete for the fixed cohort. The split manifest and annotation audit are versioned. |
-| Compact hybrid and standardized model baselines | Demonstrated with four architectures under one three-epoch development protocol. |
-| Class-wise evaluation and robustness | Clean per-class metrics and paired synthetic-noise sensitivity are measured on validation. Recorded-noise and held-out robustness remain to be evaluated. |
-| Efficiency and external generalization | Parameters, checkpoint size and model-only CPU timing are measured. INCART depends on lead and label compatibility. |
-| Comparative conclusion | Open pending the locked held-out evaluation and practical cost criteria. |
+The experiments used AdamW and class-weighted cross-entropy. Weights were proportional to the inverse square root of training counts. Phase 1 used fixed epoch budgets and selected the earliest highest validation macro-F1. The early stopping rule proposed for final tuning was not used. Reusing validation for selection and comparison makes these results exploratory.
+
+## Phase 2
+
+- Compare a compact one-dimensional ResNet as a secondary baseline. Keep inputs, training budget, seed schedule and model selection consistent. Compare a similar-size plain CNN and remove one hybrid component at a time. Test the preceding beat interval as a separate input change.
+- Test recorded baseline wander, muscle artefact and electrode movement on matched beats. Keep training and evaluation noise segments separate. Document the noise level and report both per-class and patient-level variation.
+- Confirm the paced cohort, cost criteria, selection rule and any stopping rule before the independent comparison. Record model bytes, parameter counts and CPU timings under the same measurement settings. Check the effect of an optimised state space implementation.
+- Assess INCART only if lead, sampling and annotation alignment preserves the question. A local viewer for paired validation examples is optional. All displayed labels and scores should match saved results.
+
+See the [source and report checks](phase1-document-verification.md), [linked reference guide](ECG_Reference_Guide.xlsx) and [live demonstration](phase1-panel-rehearsal.md#offline-demonstration).

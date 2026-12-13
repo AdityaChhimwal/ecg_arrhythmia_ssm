@@ -4,7 +4,7 @@ The original CNN–SSM hybrid lost macro-F1 from 0.3061 on clean validation to 0
 
 This follow-up tests noise exposure during training without changing the architectures, preprocessing, patient split, labels, class weights or optimizer. `compare_models.py --noise-augmentation` adds an optional training perturbation. The default remains clean training. The [fixed protocol](../evidence/model-comparison/noise-training/protocol.json) specifies both arms, all four architectures, eight epochs each, two training seeds and the original validation noise sweep. Epoch logs retain weighted training loss and validation metrics.
 
-Each training beat independently has a 50% probability of noise. Its SNR is sampled uniformly from 0, 6, 12 and 24 dB. The generator and scaling are the same as the existing synthetic-noise evaluator. A separate random generator, seeded with the training seed plus 100000, gives the same training perturbations and minibatch order to every architecture. It does not change model initialization or the validation noise draws. Labels and cached data are unchanged. The earliest highest clean-validation macro-F1 still selects each checkpoint.
+Each training beat independently has a 50% probability of noise. Its SNR is sampled uniformly from 0, 6, 12 and 24 dB. The generator and scaling are the same as the existing synthetic-noise evaluator. A NumPy generator uses the training seed plus 100000 for perturbations. A separate PyTorch generator uses the training seed for minibatch order. Resetting both for each architecture keeps both choices matched. It does not change model initialization or the validation noise draws. Labels and cached data are unchanged. The earliest highest clean-validation macro-F1 still selects each checkpoint.
 
 The clean eight-epoch arm separates the effect of a longer training budget from the effect of augmentation. The first three epochs with seed 20261127 must reproduce the original Windows validation metrics. The original three-epoch results and five-epoch pilot remain separate evidence.
 
@@ -50,6 +50,17 @@ Each directory contains per-class metrics, all training epochs, selected clean m
 - [20261128-noise](../evidence/model-comparison/noise-training/20261128-noise/)
 
 The original three-epoch error audit remains a separate experiment. At each training seed, compare augmented checkpoints with their eight-epoch clean controls. The additional optimization steps and the training perturbations would otherwise be confounded.
+
+## Variation across the two runs
+
+Table 5.4 reports the mean ± sample standard deviation across seeds 20261127 and 20261128. At 0 dB, first average the three noise draws within each seed. Calculate the standard deviation of the two resulting means using a denominator of one. This describes run-to-run variation on the same patients. It does not estimate uncertainty across patients.
+
+| Model | Clean training, clean input | Clean training, 0 dB | Noise training, clean input | Noise training, 0 dB |
+|---|---:|---:|---:|---:|
+| CNN | 0.3043 ± 0.0218 | 0.2618 ± 0.0069 | 0.3101 ± 0.0133 | 0.2958 ± 0.0069 |
+| Selective SSM | 0.3190 ± 0.0143 | 0.1859 ± 0.0039 | 0.3303 ± 0.0203 | 0.2626 ± 0.0050 |
+| Transformer | 0.3143 ± 0.0115 | 0.2315 ± 0.0040 | 0.3194 ± 0.0162 | 0.2624 ± 0.0007 |
+| CNN–SSM | 0.3077 ± 0.0080 | 0.1280 ± 0.0944 | 0.3221 ± 0.0139 | 0.2874 ± 0.0023 |
 
 ## Check the published control
 
