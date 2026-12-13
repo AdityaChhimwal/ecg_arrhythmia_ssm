@@ -11,13 +11,9 @@ The four lightweight models use the same frozen MIT-BIH patient groups and the s
 
 The PyTorch selective state block uses input-dependent step sizes, drive and readout, a causal depthwise local convolution, and a gating path, following the Mamba-1 recurrence. It is a compact, unfused CPU reference. Standalone Mamba and the Transformer take 27 eight-sample tokens. The hybrid keeps the CNN front end and passes 27 feature tokens to the selective state block. The scan test checks outputs and gradients against a sequential recurrence. For the Transformer, learned token positions preserve order. Compare the raw model capacities alongside accuracy and runtime.
 
-The full confusion matrices, per-class precision, recall and F1, and run configuration are saved in the [validation evidence](../evidence/model-comparison/validation.json). Timing uses one FP32 beat at a time, 50 warmups and 500 model-only CPU calls. It measures this reference backend. The older five-epoch CNN entry in the progress report is a separate pilot with a different batch schedule. This run uses one seed and validation-based selection. Fused-backend timing, independent held-out evaluation, ablations and recorded-artifact testing remain open.
+The full confusion matrices, per-class precision, recall and F1, and run configuration are saved in the [validation evidence](../evidence/model-comparison/validation.json). Timing uses one FP32 beat at a time, 50 warmups and 500 model-only CPU calls. It measures this reference backend. The five-epoch CNN entry in the progress report is a separate pilot with a different batch schedule. This run uses one seed and validation-based selection. Fused-backend timing, independent held-out evaluation, ablations and recorded-artifact testing remain open.
 
-Run the development comparison from the repository root after preparing the cache and installing the CNN requirements.
-
-```powershell
-python compare_models.py
-```
+Use the [offline evidence check](../README.md#run-the-phase-1-demonstration) for the saved results. A fresh training run is optional. The [reproduction commands](../README.md#reproduce-the-development-pipeline) use a separate directory and the new run's own checkpoints.
 
 ## Paired synthetic-noise sensitivity
 
@@ -53,15 +49,14 @@ At 0 dB, the confusion matrices show where the architectures diverge. Each row a
 | Transformer | 82.85% | 7.56% | 19.55% | 5.13% | 5.56% | 6.55% |
 | CNN–Mamba-style SSM | 4.01% | 97.02% | 1.92% | 0.00% | 0.00% | 94.96% |
 
-At 0 dB, the hybrid predicts S for 94.96% of beats and recovers 97.02% of the true S beats. Mean S precision is 2.06%. At −6 dB it predicts S for all 14,449 beats in each draw. The CNN retains 85.78% V recall at 0 dB, above its clean V recall of 78.26%, while its macro-F1 falls from 0.3197 to 0.2667. These are descriptive results from one training seed and six validation patients. The F and Q recalls have especially small denominators. Recorded artifacts, training augmentation, capacity controls and held-out scoring remain Phase 2 experiments. [Trial confusion matrices](../evidence/model-comparison/noise_validation.json) · [Clean confusion matrices](../evidence/model-comparison/validation.json)
+At 0 dB, the hybrid predicts S for 94.96% of beats and recovers 97.02% of the true S beats. Mean S precision is 2.06%. At −6 dB it predicts S for all 14,449 beats in each draw. The CNN retains 85.78% V recall at 0 dB, above its clean V recall of 78.26%, while its macro-F1 falls from 0.3197 to 0.2667. These are descriptive results from one training seed and six validation patients. The F and Q recalls have especially small denominators. The [eight-epoch experiment](noise-training-followup.md#equal-budget-comparison) subsequently tested training with synthetic noise. Recorded artefacts, capacity controls and independent testing remain open. [Trial confusion matrices](../evidence/model-comparison/noise_validation.json) and [clean confusion matrices](../evidence/model-comparison/validation.json)
+
+After completing the reproduction commands, run the following checks from the repository root in the same PowerShell session. The first checks the new run internally. The second compares its selected epochs and 64 confusion matrices with the original Windows results. It excludes machine timing and serialised checkpoint hashes. A difference between environments can cause the second check to fail.
 
 ```powershell
-python compare_models.py
-python evaluate_noise.py
-python verify_phase1_evidence.py --compare-run outputs/model-comparison
+& $python verify_phase1_evidence.py --audit-run $models
+& $python verify_phase1_evidence.py --compare-run $models
 ```
-
-The first command writes the four checked weights under `outputs/model-comparison/`. The second command checks their clean confusion matrices against the versioned reference before generating noise evidence. The last command audits the published results and compares the rerun's selected epochs, four clean matrices and 60 noise matrices under the saved protocol. It skips machine timing and serialized checkpoint hashes in the comparison. Omit `--compare-run` to audit just the versioned evidence from a fresh clone.
 
 ## Linux reproduction check
 
@@ -160,17 +155,11 @@ The [compressed beat-level CSV](../evidence/error-audit/zero_db_new_errors.csv.g
 
 Mean scores among wrong predictions change from 73.34% to 82.85% for CNN, 71.12% to 49.06% for SSM, 56.64% to 51.80% for Transformer, and 73.72% to 85.45% for the hybrid. These are different error populations. The paired columns above answer whether the *same* formerly correct beat receives a higher score when it becomes wrong. Some do, while all four average paired changes are negative. Raw softmax scores are uncalibrated. The shipped five-epoch pilot replays the supervisor's S-to-N example at 97.53%, compared with the earlier quoted 97.59%; use the replayed value for this checkpoint.
 
-At 0 dB the hybrid predicts S for 94.96% of inputs, with 97.02% S recall but only 2.06% precision. This false-alarm collapse explains its 0.3061 to 0.0308 macro-F1 decrease. Confusion matrices establish the observed failure, not a unique causal defect. Class imbalance, scarce minority-patient examples, similar morphology, short beat context and the three-epoch budget remain candidate contributors. Class weights and patient-wise splitting are already implemented. The original Phase 2 component/capacity/training and noise-augmentation controls should test improvements without selecting settings to force a hybrid win. The two Linux seeds above already show that rankings depend on training seed.
+At 0 dB the hybrid predicts S for 94.96% of inputs, with 97.02% S recall but only 2.06% precision. This false-alarm collapse explains its 0.3061 to 0.0308 macro-F1 decrease. Confusion matrices establish the observed failure, not a unique causal defect. Class imbalance, scarce minority-patient examples, similar morphology, short beat context and the three-epoch budget remain candidate contributors. Class weights and patient-wise splitting are already implemented. The [follow-up](noise-training-followup.md) tested synthetic noise during training. Phase 2 will test the contribution of each component and compare models of similar size. The two Linux seeds above show that rankings depend on the training seed.
 
-The publisher abstract for Ozturk and Cetintas (C01) already studies the patient-wise CNN–Mamba quality/cost trade-off. Its reported 85.91% accuracy and 0.3718 macro-F1 concern four classes and 101,315 beats. Its approximately 44% parameter reduction and nearly fivefold inference advantage belong to its own comparisons. Our five-class, two-lead unfused CPU hybrid has 10,597 parameters and 2.191 ms median inference versus CNN's 8,933 and 0.422 ms. An efficiency advantage is therefore not established here. The original fixed-protocol comparison remains a valid investigation; a claim that patient-wise CNN–Mamba itself is a new research gap would be unsupported.
+[Ozturk and Cetintas](https://ieeexplore.ieee.org/document/11727958) [15] studied patient-wise CNN–Mamba classification. Their abstract reports 85.91% accuracy and 0.3718 macro-F1 for four classes and 101,315 beats. Our five-group comparison uses two leads and an unfused CPU implementation. The hybrid uses 10,597 parameters and takes 2.191 ms per beat at the median. The CNN uses 8,933 parameters and takes 0.422 ms. The hybrid showed no efficiency advantage here. The project adds a matched comparison of class errors and changes in the same beats under noise. See [source notes](phase1-document-verification.md#reference-checks) for limits on comparing the studies.
 
-After generating the matched checkpoints with `python compare_models.py`, run:
-
-```powershell
-python audit_errors.py
-```
-
-This optional command writes `outputs/error-audit/noise_errors.json` and `zero_db_new_errors.csv.gz`. It audits clean and 0 dB only; the original noise sweep retains all five SNR levels. No retraining or held-out scoring occurs in the audit.
+The last command in the [reproduction instructions](../README.md#reproduce-the-development-pipeline) writes the new run's clean and 0 dB results to `outputs/reproduction/error-audit/` by default. The noise sweep covers all five SNR levels. The audit reads validation data only.
 
 ## Class metrics and confusion matrices
 
